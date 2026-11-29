@@ -23,7 +23,7 @@ A repo with a published index page but broken chapter links should stay in the W
 ## 1. Where things live in `index.html`
 
 Page order, for orientation: **top bar → "Let's Learn!" hero → Knowledge Base grid → In Progress
-grid → About → footer.** A promotion moves a card from the third block to the second; the hero and
+grid → Apps → About → footer.** A promotion moves a card from the third block to the second; the hero and
 the About paragraph are static and need no edits.
 
 All page content is driven by one array near the top of the `<script>` block:
@@ -214,3 +214,11 @@ Rare, but if a repo's Pages site breaks or gets gutted: set `status: 'wip'`, del
 Same as a promotion, minus Step 2. Append a new object to `repos[]` — `status: 'wip'` if it's just
 a README stub, `status: 'live'` with a full `groups` array if it shipped complete. Everything else
 (card, grid position, expansion panel, hash link) is generated from that one object.
+
+---
+
+## Apps
+
+The Apps section sits below In Progress and is driven by its own small array, `apps`, next to
+`repos`. An app with `stage: 'dev'` renders as an inert dashed card marked "Coming soon". When one
+ships, give it a `url` and render it as a link; keep the README's `## Apps` list in step.
