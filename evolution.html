@@ -9,6 +9,8 @@
   try {
     var t = localStorage.getItem('theme');
     if (t === 'dark' || t === 'sepia') document.documentElement.dataset.theme = t;
+    var a = localStorage.getItem('accent');   /* set on the home page */
+    if (/^(terracotta|indigo|teal|moss|plum|ochre|rose)$/.test(a || '')) document.documentElement.dataset.accent = a;
   } catch (e) { /* localStorage unavailable — default to light */ }
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cstyle%3Epath%7Bstroke:%230E0E0E%7D@media(prefers-color-scheme:dark)%7Bpath%7Bstroke:%23F5F5F5%7D%7D%3C/style%3E%3Cpath d='M33 5Q30 31.5 15.7 54Q40.7 43.7 58.2 23Q32 17 6.3 25Q29.7 35.2 45.8 55' fill='none' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -93,9 +95,22 @@ main, footer.wrap { position: relative; z-index: 1; }
 .sw { width: 11px; height: 11px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); }
 .sw-light { background: #FAF8F5; } .sw-sepia { background: #F2DFA4; } .sw-dark { background: #1A1A1E; }
 
+/* accent for the hero line, chosen on the home page (same values) */
+:root { --accent: var(--text); }
+html[data-accent="terracotta"] { --acc-l: #B04A26; --acc-s: #A1401F; --acc-d: #F0895F; }
+html[data-accent="indigo"]     { --acc-l: #4A4CC8; --acc-s: #4240B4; --acc-d: #A3A6FF; }
+html[data-accent="teal"]       { --acc-l: #0B766E; --acc-s: #09675F; --acc-d: #45CFBF; }
+html[data-accent="moss"]       { --acc-l: #4C7522; --acc-s: #43681D; --acc-d: #9AD268; }
+html[data-accent="plum"]       { --acc-l: #8C3584; --acc-s: #7E2F78; --acc-d: #E58ADB; }
+html[data-accent="ochre"]      { --acc-l: #93640A; --acc-s: #7E5508; --acc-d: #F0BE4C; }
+html[data-accent="rose"]       { --acc-l: #B8325A; --acc-s: #A62B50; --acc-d: #FF8FAF; }
+html[data-accent]                     { --accent: var(--acc-l); }
+html[data-theme="sepia"][data-accent] { --accent: var(--acc-s); }
+html[data-theme="dark"][data-accent]  { --accent: var(--acc-d); }
+
 /* hero */
 .hero { text-align: center; padding-top: clamp(56px, 11vh, 140px); padding-bottom: clamp(36px, 6vh, 72px); }
-.hero-title { font-family: var(--font-script); font-weight: 700; font-size: clamp(60px, 11vw, 132px); line-height: 1.05; padding-bottom: .12em; }
+.hero-title { color: var(--accent); font-family: var(--font-script); font-weight: 700; font-size: clamp(60px, 11vw, 132px); line-height: 1.05; padding-bottom: .12em; }
 .hero-sub { font-size: 18px; color: var(--text-2); max-width: 54ch; margin: 12px auto 0; }
 
 /* one guide */
@@ -187,7 +202,7 @@ main, footer.wrap { position: relative; z-index: 1; }
             <input type="radio" name="theme" id="th-dark" value="dark"><label for="th-dark"><i class="sw sw-dark"></i>Dark</label>
           </div>
         </div>
-        <p class="pf-note">Card art and blur are on the home page. Saved in this browser only.</p>
+        <p class="pf-note">Accent, card art and blur are set on the home page. Saved in this browser only.</p>
       </div>
     </div>
   </div>

@@ -233,9 +233,10 @@ a live loop while the pointer is over the card (or, on phones, while the card cr
 screen). The `color` token stays in use for the chapter panel's tint and as the fallback when WebGL is
 unavailable.
 
-The sun button in the top bar opens an appearance panel: theme, a **Card art** switch (off shows the
-original flat pastel cards — the `color` tokens alone) and **Blur** (off / soft / dreamy; soft is the
-default). Each choice is saved in the visitor's browser (`theme`, `cards`, `blur` in localStorage).
+The sun button in the top bar opens an appearance panel: theme, **Accent** (the colour of the
+"Let's Learn!" line and the section headings), a **Card art** switch (off shows the original flat pastel
+cards — the `color` tokens alone) and **Blur** (off / soft / dreamy; dreamy is the default). Each choice
+is saved in the visitor's browser (`theme`, `accent`, `cards`, `blur` in localStorage).
 Blur only softens the artwork; the contrast check runs against the blurred image that is on screen.
 
 To give a newly promoted guide its own piece, add a `GALLERY` entry keyed by the repo id:

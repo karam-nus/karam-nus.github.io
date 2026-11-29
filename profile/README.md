@@ -1,18 +1,33 @@
-# Hi, I'm Karamjot 👋
+# Hi, I'm Karam 👋
 
 AI Research Scientist · Model Optimization & Inference Engineering · Singapore 🇸🇬
 
-I build the model training, quantization and tuning frameworks behind automotive AI on Renesas Electronics' HPC AI R&D team — CNNs, ViTs and LLMs alike. Before that, four years shipping computer vision to the edge as a Senior ML Engineer at OmniVision Technologies. MTech in Intelligent Systems, NUS.
-
-Off the clock I write **chaptered guides to the models, hardware and engineering behind modern AI** — 20 guides and 535 chapters so far, all free at **[karam-nus.github.io](https://karam-nus.github.io/)**.
+Some of my work knowledge is available at **[karam-nus.github.io](https://karam-nus.github.io/)** — 20 chaptered guides and 535 chapters on the models, hardware and engineering behind modern AI.
 
 ![Python](https://img.shields.io/badge/Python-111111?style=flat-square&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-111111?style=flat-square&logo=pytorch&logoColor=white)
-![CUDA](https://img.shields.io/badge/CUDA-111111?style=flat-square&logo=nvidia&logoColor=white)
-![TensorRT](https://img.shields.io/badge/TensorRT-111111?style=flat-square&logo=nvidia&logoColor=white)
-![ONNX](https://img.shields.io/badge/ONNX-111111?style=flat-square&logo=onnx&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-111111?style=flat-square&logo=numpy&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-111111?style=flat-square&logo=pandas&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-111111?style=flat-square&logo=scikitlearn&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-111111?style=flat-square&logo=jupyter&logoColor=white)
+![JAX](https://img.shields.io/badge/JAX-111111?style=flat-square)
 ![Hugging Face](https://img.shields.io/badge/Hugging_Face-111111?style=flat-square&logo=huggingface&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-111111?style=flat-square&logo=langchain&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-111111?style=flat-square&logo=opencv&logoColor=white)
+![Ultralytics](https://img.shields.io/badge/Ultralytics-111111?style=flat-square&logo=ultralytics&logoColor=white)
+![ONNX](https://img.shields.io/badge/ONNX-111111?style=flat-square&logo=onnx&logoColor=white)
+![TensorRT](https://img.shields.io/badge/TensorRT-111111?style=flat-square&logo=nvidia&logoColor=white)
 ![Quantization](https://img.shields.io/badge/Quantization-111111?style=flat-square)
+![NVIDIA](https://img.shields.io/badge/NVIDIA-111111?style=flat-square&logo=nvidia&logoColor=white)
+![CUDA](https://img.shields.io/badge/CUDA-111111?style=flat-square&logo=nvidia&logoColor=white)
+![Arm](https://img.shields.io/badge/Arm-111111?style=flat-square&logo=arm&logoColor=white)
+![RISC-V](https://img.shields.io/badge/RISC--V-111111?style=flat-square&logo=riscv&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-111111?style=flat-square&logo=docker&logoColor=white)
+![Git](https://img.shields.io/badge/Git-111111?style=flat-square&logo=git&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-111111?style=flat-square&logo=githubactions&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-111111?style=flat-square&logo=linux&logoColor=white)
+![Weights & Biases](https://img.shields.io/badge/Weights_%26_Biases-111111?style=flat-square&logo=weightsandbiases&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-111111?style=flat-square&logo=mlflow&logoColor=white)
 
 ## Start Here
 
@@ -76,23 +91,6 @@ Off the clock I write **chaptered guides to the models, hardware and engineering
 
 - 🚗 **[Road-Entities-Classifier](https://github.com/karam-nus/Road-Entities-Classifier)** — a CNN with progressive resizing that tells bikes, buses, cars and pedestrians apart
 - 👟 **[Shoe Me The Price](https://github.com/karam-nus/ISA-IPA-2019-10-07-IS01FT-GRP-Kickers-Shoe_Me_The_Price)** — NUS team project: an intelligent software agent that scrapes footwear sites for price comparisons
-
-## Timeline
-
-**2026**
-- **Nov** — 📐 Mathematics · 🗺️ Pathways, a 3D map of routes through the guides
-- **Oct** — 🎯 Object Detection
-- **Jul** — 🧵 Vectorization · 🪶 Model Optimization · 🐍 Programming · 🏋️ Training and 🔌 Networking begun
-- **Jun** — 🤗 HuggingFace and ⚛️ JAX Essentials begun
-- **May** — 👁️ Vision · 🧩 Design Patterns · 📋 Code · the guides get a home at [karam-nus.github.io](https://karam-nus.github.io/)
-- **Apr** — nine guides started in eight days: Language Modelling, Quantization, Chips, Software Engineering, PyTorch Essentials, Machine Learning, Evals, Metrics, NVIDIA · 📊 weight-analysis
-- **Mar** — 🚀 Inference, the first guide · 🤖 Agents · 🦙 Models
-
-**2025** — 🧰 toolkit · 🖥️ specs · 💻 setup
-
-**2020** — 🚗 Road-Entities-Classifier
-
-**2019** — 👟 Shoe Me The Price, at NUS
 
 ## Connect
 
