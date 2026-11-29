@@ -379,6 +379,26 @@ main, footer.wrap { position: relative; z-index: 1; }
   margin-bottom: 28px;
 }
 .section-gap { height: 84px; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 28px;
+}
+.section-head .section-title { margin-bottom: 0; }
+.section-link {
+  font-size: 15px;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .18s var(--ease);
+}
+.section-link:hover { color: var(--text); }
+.section-link span { display: inline-block; transition: transform .18s var(--ease); }
+.section-link:hover span { transform: translateX(3px); }
+html.pw-loading, html.pw-loading * { cursor: progress; }
 
 /* ══════════════════════════════════════ 3. card grid ════════════════ */
 
@@ -466,14 +486,85 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   line-height: 1.05;
   padding-right: 28px;
   min-height: 2.1em;   /* two lines */
-  overflow-wrap: break-word;
+  /* Titles only ever break between words. A word that will not fit is
+     handled by the fitting script (TITLE FITTING, below), never split. */
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: manual;
+  text-wrap: balance;
 }
-/* Sized to the card, so the longest single word ("Vectorization", 223px at
-   36px) plus the room kept for the +/− sign fits at every column count:
-   about 29px in a 4-up row at 1200px, the full 36px from two columns down. */
+/* First-paint size, before the fitting script has measured the real fonts. */
 @supports (font-size: 1cqi) {
   .card .card-title { font-size: clamp(26px, 13.6cqi, 36px); }
 }
+
+/* ── spine: a title too long for its card turns 90° and runs up the left
+   edge at full size, like the spine of a book on a shelf. The text column
+   moves right to make room. Set by the fitting script only when shrinking
+   the whole row's titles would take them below a readable size. ── */
+.card.is-spine .card-body { position: static; padding-left: var(--spine-w, 60px); }
+.card.is-spine .card-foot { padding-left: var(--spine-w, 60px); }
+.card.is-spine .card-title {
+  position: absolute;
+  top: 28px;
+  bottom: 24px;
+  left: 24px;
+  z-index: 0;
+  min-height: 0;
+  padding: 0;
+  line-height: .98;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);   /* reads bottom-to-top, anchored at the bottom */
+  text-wrap: wrap;
+}
+.card.is-spine .card-desc { margin-top: 0; min-height: 0; }
+
+/* ══ card art (assets/card-art.js) ══
+   The script inserts .card-media as the card's first child: a poster
+   canvas, a live canvas that plays on hover, and a veil that is only
+   painted when the text would otherwise miss WCAG AA. Without WebGL none of
+   this is added and the flat palette colours above remain. */
+.card-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--card-bg);
+}
+.card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 1.6s cubic-bezier(.2,.7,.2,1);
+}
+/* The live frame appears at once (its first frame is the poster) and fades
+   out over the poster when playback stops. */
+.card-art-live { opacity: 0; transition: opacity .6s var(--ease), transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.card.is-playing .card-art-live { opacity: 1; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.card.is-playing .card-art { transform: scale(1.045); }
+.card-veil { position: absolute; inset: 0; }
+
+.card.has-art { border-color: transparent; }
+.card.has-art .card-desc { opacity: 1; }        /* contrast is checked at full ink */
+.card.has-art .card-sign { opacity: .85; }
+.card.has-art .card-badge { opacity: 1; color: var(--card-fg-foot, var(--card-fg)); }
+.card.has-art .card-arrow { color: var(--card-fg-foot, var(--card-fg)); }
+.card.has-art .card-arrow:focus-visible { outline-color: var(--card-fg-foot, var(--card-fg)); }
+/* a slight tilt toward the cursor; --rx/--ry are written by the script */
+.card.has-art:hover {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
+  box-shadow: 0 24px 48px -20px rgba(0,0,0,.5);
+}
+/* The art covers the card's own inset shadow, so the open card is ringed
+   from outside instead. */
+.card.has-art.is-open { box-shadow: none; outline: 3px solid var(--text); outline-offset: 3px; }
+html[data-theme="dark"] .card.has-art { box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+html[data-theme="dark"] .card.has-art:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 24px 48px -20px rgba(0,0,0,.8); }
+html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
 .card-desc {
   font-size: 17px;
   font-weight: 400;
@@ -525,6 +616,7 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   .card { min-height: 250px; padding: 26px 24px 22px; }
   .card-title { font-size: 32px; }
   @supports (font-size: 1cqi) { .card .card-title { font-size: clamp(26px, 13.6cqi, 32px); } }
+  .card.is-spine .card-title { left: 20px; top: 24px; bottom: 20px; }
 }
 
 /* ══════════════════════════════════════ 4. expansion panel ══════════ */
@@ -592,6 +684,38 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   transition: color .18s var(--ease), border-color .18s var(--ease);
 }
 .panel-close:hover { color: var(--text); border-color: var(--text-2); }
+
+/* "On the pathways": the tracks that run through this guide */
+.panel-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 24px;
+}
+.panel-paths-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-right: 4px;
+}
+.path-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 5px 12px 5px 10px;
+  transition: border-color .18s var(--ease);
+}
+.path-chip:hover { border-color: var(--text-2); }
+.path-chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent); }
 
 .group { margin-bottom: 26px; }
 .group:last-child { margin-bottom: 0; }
@@ -950,6 +1074,7 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
 .footer-note { font-size: 14px; color: var(--text-2); }
 .footer-note a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); transition: color .18s var(--ease), border-color .18s var(--ease); }
 .footer-note a:hover { color: var(--text); border-color: currentColor; }
+.footer-links { display: inline-flex; gap: 20px; }
 
 /* Three-way theme switch. Native same-name radios, so arrow-key navigation
    and the radiogroup role come for free — no keyboard handling in JS. */
@@ -1026,7 +1151,9 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   .rise, .rise.in { opacity: 1; transform: none; transition: none; }
   .dots { --bx: 0px !important; --by: 0px !important; }
   .dots::after { display: none; }
-  .card, .card-arrow, .card:hover, .card:hover .card-arrow { transition: none; transform: none; }
+  .card, .card-arrow, .card:hover, .card:hover .card-arrow,
+  .card.has-art:hover { transition: none; transform: none; }
+  .card-art, .card.is-playing .card-art { transition: none; transform: none; }
   .grid.has-open .card:not(.is-open) { transition: none; }
   .card:hover { box-shadow: 0 0 0 2px var(--card-fg); }
   .panel { transition: none; }
@@ -1096,7 +1223,10 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   </section>
 
   <section class="section wrap" aria-labelledby="kb-title">
-    <h2 class="section-title" id="kb-title">Knowledge Base</h2>
+    <div class="section-head">
+      <h2 class="section-title" id="kb-title">Knowledge Base</h2>
+      <a class="section-link" href="#pathways">New here? Find your path <span aria-hidden="true">→</span></a>
+    </div>
     <div class="grid" id="grid-live"></div>
   </section>
 
@@ -1137,7 +1267,7 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
 <footer class="wrap">
   <div class="footer">
     <span class="footer-note">&copy; Karamjot Singh &middot; 2026</span>
-    <span class="footer-note"><a href="./evolution.html">Evolution</a></span>
+    <span class="footer-note footer-links"><a href="#pathways">Pathways</a><a href="./evolution.html">Evolution</a></span>
   </div>
 </footer>
 
@@ -2116,11 +2246,155 @@ const apps = [
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════
+   PATHWAYS — routes through the guides, drawn in 3D by assets/pathways.js
+   and listed under each guide's chapter index.
+
+   stops   A stop is a slice of one guide: the chapter groups it names, in
+           the guide's own order (or, for a guide with one unnamed group,
+           the chapter numbers in `chs`). Chapters, links and counts are all
+           read from `repos` above, so a stop never goes stale.
+             name  — short label in the map
+             can   — what a reader can do after it (the "skip if you can
+                     already…" test)
+             wip   — a guide still in progress: drawn dashed, no chapters
+   tracks  A track is an ordered list of stops: one way through the
+           material. A stop on two or more tracks is an interchange — the
+           place to change from one track to another.
+
+   When a guide is promoted, add its stops here and thread them into the
+   tracks they belong to. Every stop should sit on at least one track.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const stops = {
+  /* programming */
+  'prog-exec':   { repo:'programming', groups:['Orientation','How Python Executes'], name:'How Python runs', can:'explain bytecode, names, closures and the data model — why Python behaves as it does' },
+  'prog-para':   { repo:'programming', groups:['Paradigms','Metaprogramming'], name:'Paradigms & metaprogramming', can:'use typing, functional style, concurrency, decorators and descriptors on purpose' },
+  'prog-algo':   { repo:'programming', groups:['Algorithmic Techniques','Performance','Synthesis'], name:'Algorithms & performance', can:'pick a DP, greedy or graph technique and reason about its cost' },
+  /* software engineering */
+  'swe-found':   { repo:'software', groups:['Foundations'], name:'Engineering foundations', can:'work in git, write tests, and keep a codebase clean and reviewable' },
+  'swe-arch':    { repo:'software', groups:['Architecture & Design'], name:'Architecture & design', can:'design APIs, packages and builds that other people can depend on' },
+  'swe-ops':     { repo:'software', groups:['Infrastructure & Operations'], name:'Infrastructure & operations', can:'containerize, configure, log and debug a running service' },
+  'swe-sys':     { repo:'software', groups:['Systems & Performance'], name:'Systems & ML system design', can:'profile, secure and design an end-to-end ML system' },
+  /* design patterns */
+  'dp-core':     { repo:'design-patterns', groups:['Foundations','Creational Patterns','Structural Patterns','Behavioral Patterns'], name:'Patterns in Python', can:'apply SOLID and the classic patterns in idiomatic Python' },
+  'dp-torch':    { repo:'design-patterns', groups:['PyTorch Design Patterns'], name:'PyTorch patterns', can:'structure modules, hooks, checkpoints and distributed code cleanly' },
+  'dp-mlops':    { repo:'design-patterns', groups:['ML Pipeline & MLOps Patterns'], name:'MLOps patterns', can:'build pipelines, configs, tracking and serving that survive production' },
+  'dp-agentic':  { repo:'design-patterns', groups:['Agentic & LLM Design Patterns'], name:'Agentic patterns', can:'compose ReAct, routers, orchestrators and evaluators into a reliable system' },
+  /* code */
+  'code-data':   { repo:'code', groups:['Data & Visualization'], name:'NumPy, OpenCV & plotting', can:'move, transform and plot arrays and images without looking anything up' },
+  'code-train':  { repo:'code', groups:['Training & Models','Experiment Tracking'], name:'Torch libraries & tracking', can:'use TorchVision, TorchAO, TorchMetrics, W&B and MLflow in a real project' },
+  'code-deploy': { repo:'code', groups:['Detection & Deployment'], name:'Ultralytics & TensorRT', can:'train a YOLO model and build a TensorRT engine from it' },
+  /* mathematics */
+  'math-la':     { repo:'math', groups:['B · Linear Algebra · Vector Calculus'], name:'Linear algebra & vector calculus', can:'work fluently with matrices, eigenvalues and gradients' },
+  'math-prob':   { repo:'math', groups:['G · Probability · Statistics'], name:'Probability & statistics', can:'reason about distributions, estimators and uncertainty' },
+  'math-ai':     { repo:'math', groups:['H · Math for AI'], name:'Math for AI', can:'derive autodiff, optimizers, information theory and attention from first principles' },
+  /* machine learning */
+  'ml-found':    { repo:'machine-learning', groups:['Foundations'], name:'Statistical learning', can:'fit, assess and resample regression and classification models' },
+  'ml-beyond':   { repo:'machine-learning', groups:['Beyond Least Squares'], name:'Beyond least squares', can:'regularize, go non-linear, and use trees, SVMs and neural nets' },
+  'ml-further':  { repo:'machine-learning', groups:['Further Topics','Interactive'], name:'Unsupervised & more', can:'cluster, reduce dimensions, and handle survival data and multiple tests' },
+  /* metrics */
+  'met-core':    { repo:'metrics', groups:['General Regression','Classification','Calibration & Uncertainty'], name:'Core metrics', can:'choose regression, classification and calibration metrics — and know their blind spots' },
+  'met-vision':  { repo:'metrics', groups:['Object Detection','Segmentation','Generative & Distribution Quality'], name:'Vision metrics', can:'compute mAP, IoU, Dice and FID, and say where each one misleads' },
+  'met-rank':    { repo:'metrics', groups:['Ranking & Retrieval'], name:'Ranking metrics', can:'measure retrieval with NDCG, MRR and recall@K' },
+  'met-tensor':  { repo:'metrics', groups:['Tensor Comparison & Numerical Debugging'], name:'Numerical debugging', can:'compare tensors after quantization or a port — cosine, SQNR, allclose' },
+  /* pytorch */
+  'pt-found':    { repo:'pytorch-essentials', groups:['Foundations'], name:'PyTorch foundations', can:'write tensors, autograd, modules, data loading and a training loop by hand' },
+  'pt-arch':     { repo:'pytorch-essentials', groups:['Architecture Patterns'], name:'Architectures in PyTorch', can:'build a CNN, an RNN and a Transformer from scratch' },
+  'pt-perf':     { repo:'pytorch-essentials', groups:['Performance & Optimization'], name:'PyTorch performance', can:'use AMP, the profiler, custom CUDA ops and torch.compile' },
+  'pt-scale':    { repo:'pytorch-essentials', groups:['Scaling','Engineering'], name:'Scale & ship PyTorch', can:'train across GPUs, then debug, reproduce and deploy' },
+  /* vision */
+  'cv-found':    { repo:'vision', groups:['Overview & Foundations'], name:'Vision foundations', can:'see an image as a tensor and map the whole field' },
+  'cv-tasks':    { repo:'vision', groups:['Use Cases'], name:'Vision tasks', can:'name fifteen core tasks — classification to 3D — and how each is measured' },
+  'cv-arch':     { repo:'vision', groups:['Architectures'], name:'Vision architectures', can:'trace CNNs, ViTs, detectors and segmenters through their design choices' },
+  'cv-train':    { repo:'vision', groups:['Data & Training'], name:'Data & training recipes', can:'train with the right datasets, augmentation, losses and self-supervision' },
+  'cv-opt':      { repo:'vision', groups:['Optimization','Deployment & Ecosystem'], name:'Optimize & deploy vision', can:'quantize, prune, distill and export a vision model to the edge' },
+  'cv-front':    { repo:'vision', groups:['Frontier'], name:'Vision frontier', can:'follow VLMs, foundation models and generative vision' },
+  /* object detection */
+  'od-found':    { repo:'object-detection', groups:['Orientation','Foundations','Building Blocks'], name:'Detection fundamentals', can:'explain IoU, anchors, assignment, losses, NMS, backbones, necks and heads' },
+  'od-land':     { repo:'object-detection', groups:['The Detector Landscape','YOLO: The Complete Treatment'], name:'Detectors & YOLO', can:'compare every detector family and read any YOLO version as a diff' },
+  'od-ship':     { repo:'object-detection', groups:['Training & Data Strategy','Deployment','Practice & Decisions'], name:'Train & ship detectors', can:'fine-tune, quantize, measure latency honestly and deploy' },
+  /* quantization */
+  'q-found':     { repo:'quantization', groups:['Orientation','Foundations'], name:'Quantization foundations', can:'derive the affine map and choose granularity and calibration' },
+  'q-methods':   { repo:'quantization', groups:['Methods & Regimes'], name:'Methods & regimes', can:'choose between PTQ, QAT, static, dynamic and distillation' },
+  'q-cnn':       { repo:'quantization', groups:['CNNs & Vision'], name:'Quantizing CNNs & ViTs', can:'quantize a vision model without losing its accuracy' },
+  'q-llm':       { repo:'quantization', groups:['LLM Quantization','Formats'], name:'Quantizing LLMs', can:'apply GPTQ, AWQ, SmoothQuant and rotations — and read GGUF' },
+  'q-kern':      { repo:'quantization', groups:['Frameworks & Kernels','Practice'], name:'Kernels & hands-on', can:'run a quantized matmul end to end and debug it' },
+  /* model optimization */
+  'mo-found':    { repo:'model-optimization', groups:['Foundations'], name:'The optimization landscape', can:'place formats, quantization and calibration on one map' },
+  'mo-ptq':      { repo:'model-optimization', groups:['Post-Training Quantization','Training-Aware Compression'], name:'PTQ & training-aware', can:'pick PTQ, QAT, distillation or QLoRA for a given budget' },
+  'mo-sparse':   { repo:'model-optimization', groups:['Sparsity & Pruning','Architecture'], name:'Sparsity & architecture', can:'prune, factorize and re-parameterize a network' },
+  'mo-comp':     { repo:'model-optimization', groups:['Compilers & Hardware','Practice','Instruments'], name:'Compilers & stacking', can:'stack techniques and lower a graph onto an NPU' },
+  /* language modelling */
+  'lm-found':    { repo:'lm', groups:['Foundations'], name:'Transformer foundations', can:'follow text through tokens, embeddings and attention to the next token' },
+  'lm-arch':     { repo:'lm', groups:['Architectures'], name:'LLM architectures', can:'compare GQA and MLA, decoder families, encoders and multimodal models' },
+  'lm-train':    { repo:'lm', groups:['Training'], name:'LLM training', can:'walk pre-training, mid-training, SFT, LoRA and RL alignment end to end' },
+  'lm-inf':      { repo:'lm', groups:['Inference'], name:'LLM inference', can:'explain prefill vs decode, sampling and the KV cache down to the byte' },
+  'lm-prec':     { repo:'lm', groups:['Precision & Compression'], name:'Precision & compression', can:'read FP8 and FP4 formats and pick a quantization or a distillation' },
+  'lm-hw':       { repo:'lm', groups:['Hardware & Systems'], name:'GPUs & distributed training', can:'map a model onto SMs and kernels, and across GPUs with FSDP, TP and PP' },
+  'lm-eco':      { repo:'lm', groups:['Ecosystem & Serving'], name:'Ecosystem & serving', can:'use the Hugging Face stack, evaluate honestly, and serve with vLLM or SGLang' },
+  'lm-scale':    { repo:'lm', groups:['Scale & New Architectures'], name:'Scale & new architectures', can:'reason with scaling laws, MoE, SSMs and hybrids' },
+  'lm-reason':   { repo:'lm', groups:['Reasoning, Retrieval & Agents'], name:'Reasoning, RAG & agents', can:'explain reasoning models, retrieval and tool use' },
+  /* models, evals */
+  'models-fam':  { repo:'models', groups:['Model Families'], name:'Model families', can:'read a Qwen, Llama or Gemma config and know why it is built that way' },
+  'evals-bench': { repo:'evals', chs:['01','02','03','04'], name:'Benchmarks', can:'say what perplexity, MMLU, MMMU and RealWorldQA really measure' },
+  /* agents */
+  'ag-found':    { repo:'agents', groups:['Foundation'], name:'What agents are', can:'describe the agent loop and the anatomy of an agent' },
+  'ag-core':     { repo:'agents', groups:['Core Capabilities'], name:'Tools, memory & planning', can:'give a model tools, memory and a plan' },
+  'ag-scale':    { repo:'agents', groups:['Scaling Up'], name:'Multi-agent & frameworks', can:'choose between multi-agent designs and agent SDKs' },
+  'ag-prod':     { repo:'agents', groups:['Hands-On & Production'], name:'Build & ship agents', can:'build a first agent and take it to production' },
+  /* inference */
+  'inf-run':     { repo:'inference', chs:['01','02','03','04','05','06'], name:'Engines & runtimes', can:'trace a model from PyTorch to the hardware through engines and runtimes' },
+  'inf-serve':   { repo:'inference', chs:['07','08','09','10','11','12'], name:'Formats, serving & edge', can:'package, serve and deploy a quantized model — to a cluster or a microcontroller' },
+  /* chips */
+  'chips-found': { repo:'chips', groups:['Foundations — What Is a Chip?'], name:'What a chip is', can:'go from transistors and logic to an instruction set and a processor' },
+  'chips-mem':   { repo:'chips', groups:['Parallelism, Memory & Movement'], name:'Parallelism & memory', can:'explain the memory wall, bandwidth and interconnects' },
+  'chips-zoo':   { repo:'chips', groups:['The Chips Themselves'], name:'CPUs, GPUs, TPUs, NPUs', can:'compare every class of chip and what each is good at' },
+  'chips-dt':    { repo:'chips', groups:['Datatypes','Optimization — Hardware View'], name:'Datatypes in silicon', can:'see why number formats and sparsity are hardware decisions' },
+  'chips-usage': { repo:'chips', groups:['From Hardware to Usage'], name:'Hardware meets workload', can:'connect the memory hierarchy and datatypes to training and inference speed' },
+  'chips-ind':   { repo:'chips', groups:['Design, Verification & Test','The Industry'], name:'Design & the industry', can:'follow a chip from design and verification to the market' },
+  /* nvidia */
+  'nv-found':    { repo:'nvidia', groups:['Foundations'], name:'GPUs & CUDA', can:'explain SMs, warps and the roofline, and write a CUDA kernel' },
+  'nv-stack':    { repo:'nvidia', groups:['Software Stack'], name:'NVIDIA software stack', can:'use cuBLAS, cuDNN, NCCL, TensorRT-LLM and NIM' },
+  'nv-scale':    { repo:'nvidia', groups:['Scaling','Infrastructure & Economics'], name:'Scale-out & economics', can:'design a multi-GPU system and put a price on a token' },
+  /* vectorization */
+  'vec-mental':  { repo:'vectorization', groups:['Orientation','The Mental Model'], name:'Thinking in lanes', can:'think in SIMD lanes and registers and read a vector diagram' },
+  'vec-legal':   { repo:'vectorization', groups:['Legality & Profitability'], name:'When vectorizing pays', can:'judge dependences, memory traffic and roofline ceilings' },
+  'vec-tools':   { repo:'vectorization', groups:['The Toolbox'], name:'The vectorization toolbox', can:'vectorize with NumPy, einsum, vmap, compilers and intrinsics' },
+  'vec-accel':   { repo:'vectorization', groups:['Accelerators & Silicon','ML Systems'], name:'Warps, tiles & matrix engines', can:'map work onto warps, tensor cores and batches' },
+  'vec-prac':    { repo:'vectorization', groups:['Practice & Thinking','Interactive'], name:'Vectorization in practice', can:'take one kernel up eight rungs of optimization' },
+  /* in progress — drawn dashed, no chapters yet */
+  'wip-hf':      { repo:'huggingface', wip:true, name:'HuggingFace', can:'use the Hub, Transformers, Datasets and the HF toolchain' },
+  'wip-training':{ repo:'training', wip:true, name:'Training', can:'run training pipelines and recipes at scale' },
+  'wip-jax':     { repo:'jax-essentials', wip:true, name:'JAX Essentials', can:'write functional numerical code with JAX and XLA' },
+  'wip-net':     { repo:'networking', wip:true, name:'Networking', can:'set up static IPs, multi-GPU fabrics and a DGX Spark QSFP link' },
+};
+
+const tracks = [
+  { id:'swe',   name:'Software Engineering', goal:'Write code that lasts', color:'#3FD5C8',
+    stops:['prog-exec','swe-found','prog-para','dp-core','swe-arch','swe-ops','prog-algo','swe-sys','dp-mlops'] },
+  { id:'mle',   name:'ML Engineering', goal:'Learn from data, then ship the model', color:'#FFC14D',
+    stops:['math-la','math-prob','code-data','ml-found','ml-beyond','met-core','ml-further','pt-found','code-train','dp-torch','swe-sys','dp-mlops'] },
+  { id:'cv',    name:'Computer Vision', goal:'Teach a machine to see', color:'#FF6FB3',
+    stops:['cv-found','code-data','pt-found','cv-tasks','cv-arch','od-found','met-vision','cv-train','od-land','od-ship','code-deploy','q-cnn','cv-opt','cv-front'] },
+  { id:'train', name:'Model Training', goal:'Build and train language models', color:'#A08CFF',
+    stops:['math-la','math-ai','pt-found','pt-arch','lm-found','lm-arch','models-fam','lm-train','evals-bench','pt-perf','lm-hw','pt-scale','lm-scale','lm-reason','wip-hf','wip-training','wip-jax'] },
+  { id:'inf',   name:'Inference Engineering', goal:'Make models fast and cheap to run', color:'#FF8B3D',
+    stops:['lm-found','lm-inf','lm-prec','chips-dt','q-found','met-tensor','mo-found','q-methods','q-llm','mo-ptq','mo-sparse','inf-run','inf-serve','nv-stack','q-kern','mo-comp','lm-eco'] },
+  { id:'hw',    name:'Hardware & Systems', goal:'Know the machine under the model', color:'#7CE27B',
+    stops:['chips-found','chips-mem','vec-mental','vec-legal','chips-zoo','nv-found','vec-tools','vec-accel','chips-dt','lm-hw','nv-scale','chips-usage','vec-prac','chips-ind','wip-net'] },
+  { id:'ai',    name:'AI Engineering', goal:'Build products and agents on LLMs', color:'#5AB1FF',
+    stops:['prog-exec','lm-found','ag-found','ag-core','evals-bench','lm-reason','dp-agentic','ag-scale','met-rank','ag-prod'] },
+];
+
+/* ═══════════════════════════════════════════════════════════════════════
    RENDER
    ═══════════════════════════════════════════════════════════════════════ */
 
 const live = repos.filter(r => r.status === 'live');
 const wip  = repos.filter(r => r.status === 'wip');
+
+/* Shared with assets/card-art.js and assets/pathways.js. */
+window.KB = { repos, live, wip, apps, stops, tracks };
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -2203,7 +2477,9 @@ live.forEach(r => {
   card.appendChild(sign);
 
   const body = el('div', 'card-body');
-  body.appendChild(el('h3', 'card-title', r.label));
+  const title = el('h3', 'card-title', r.label);
+  title.dataset.text = r.label;
+  body.appendChild(title);
   body.appendChild(el('p', 'card-desc', r.blurb));
   card.appendChild(body);
 
@@ -2221,6 +2497,104 @@ live.forEach(r => {
   toggle.addEventListener('click', () => toggleRepo(r.id));
   gridLive.appendChild(card);
 });
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TITLE FITTING — a title never breaks inside a word.
+
+     1. Every title in the grid is set at one shared size: the largest at
+        which each card's longest word fits beside the +/− sign, capped at
+        the design size (36px, or 32px on phones). Rows stay even.
+     2. That shared size never drops below a floor (27px / 25px). A card
+        whose longest word would need less than the floor is the outlier,
+        and it alone goes to the spine layout: the title rotates 90° and
+        runs up the card's left edge at full size (see .is-spine).
+   Widths are measured from the real font, so this holds in any browser,
+   at any zoom and with any fallback font. It re-runs when fonts load and
+   whenever the grid changes width, then tells the card art to re-check
+   its text contrast (the text has moved).
+   ═══════════════════════════════════════════════════════════════════════ */
+const fitTitles = (function () {
+  const SIZE = { max: 36, floor: 27, maxNarrow: 32, floorNarrow: 25, signRoom: 28 };
+  const narrow = window.matchMedia('(max-width: 600px)');
+
+  /* Widths per pixel of font size: the title's longest word, and the whole
+     title on one line. */
+  function measure(title) {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:100px;line-height:1';
+    title.appendChild(probe);
+    const width = s => { probe.textContent = s; return probe.getBoundingClientRect().width / 100; };
+    const word = Math.max(...title.dataset.text.split(/\s+/).map(width));
+    const whole = width(title.dataset.text);
+    probe.remove();
+    return { word, whole };
+  }
+
+  const px = (el, prop) => parseFloat(getComputedStyle(el)[prop]) || 0;
+
+  function fit(remeasure) {
+    const max = narrow.matches ? SIZE.maxNarrow : SIZE.max;
+    const floor = narrow.matches ? SIZE.floorNarrow : SIZE.floor;
+    const items = Array.from(gridLive.querySelectorAll(':scope > .card')).map(card => {
+      const title = card.querySelector('.card-title');
+      if (remeasure || !title._m) title._m = measure(title);
+      const room = card.clientWidth - px(card, 'paddingLeft') - px(card, 'paddingRight') - SIZE.signRoom;
+      return { card, title, fits: Math.min(max, room / title._m.word) };
+    });
+    if (!items.length) return;
+    const shared = Math.max(floor, Math.min(...items.map(i => i.fits)));
+    const spines = [];
+    items.forEach(item => {
+      const spine = item.fits < shared - .05;
+      item.card.classList.toggle('is-spine', spine);
+      item.title.style.fontSize = shared.toFixed(2) + 'px';
+      if (spine) spines.push(item); else item.card.style.removeProperty('--spine-w');
+    });
+    /* Spines are sized once the row has taken its new height. Along the
+       spine a title has the card's height to run in: one column if the
+       whole title fits there at the row's size or larger, otherwise it
+       wraps between words into a second column, kept near the row's size
+       so the spine stays slim. */
+    const run = card => card.clientHeight - px(card, 'paddingTop') - px(card, 'paddingBottom') - 4;
+    const setSpine = (card, title, size) => {
+      title.style.fontSize = size.toFixed(2) + 'px';
+      card.style.setProperty('--spine-w', Math.ceil(title.getBoundingClientRect().width + 16) + 'px');
+    };
+    spines.forEach(({ card, title }) => {
+      const one = run(card) / title._m.whole;
+      setSpine(card, title, one >= shared ? Math.min(max, one) : Math.min(shared * 1.12, run(card) / title._m.word));
+    });
+    /* A narrower text column can shorten the row again; shrink any spine
+       that now overruns its card. */
+    spines.forEach(({ card, title }) => {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const length = range.getBoundingClientRect().height;
+      if (length > run(card)) setSpine(card, title, parseFloat(title.style.fontSize) * run(card) / length);
+    });
+    document.dispatchEvent(new CustomEvent('kb:layout'));
+  }
+
+  /* Refit when the grid or a column changes width. Heights are ignored:
+     they change as a result of fitting. */
+  let lastKey = '', pending = 0;
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => {
+      const first = gridLive.querySelector(':scope > .card');
+      const key = gridLive.clientWidth + 'x' + (first ? first.clientWidth : 0);
+      if (key === lastKey) return;
+      lastKey = key;
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => fit(false));
+    });
+    ro.observe(gridLive);
+    const first = gridLive.querySelector(':scope > .card');
+    if (first) ro.observe(first);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fit(true));
+  return fit;
+}());
+fitTitles(true);
 
 /* ── work-in-progress cards: inert, not focusable, not linked ── */
 const gridWip = document.getElementById('grid-wip');
@@ -2295,6 +2669,26 @@ function buildPanel(r) {
   actions.appendChild(close);
   head.appendChild(actions);
   inner.appendChild(head);
+
+  /* Which pathways run through this guide, and where it sits on each. */
+  const onTracks = tracks.map(t => ({ t, at: t.stops
+      .map((sid, i) => ({ sid, i }))
+      .filter(x => stops[x.sid] && stops[x.sid].repo === r.id) }))
+    .filter(x => x.at.length);
+  if (onTracks.length) {
+    const row = el('div', 'panel-paths');
+    row.appendChild(el('span', 'panel-paths-label', 'On the pathways'));
+    onTracks.forEach(({ t, at }) => {
+      const a = el('a', 'path-chip');
+      a.href = '#pathways/' + t.id + '/' + at[0].sid;
+      a.style.setProperty('--c', t.color);
+      a.appendChild(el('i'));
+      a.appendChild(document.createTextNode(t.name + ' · stop' + (at.length > 1 ? 's ' : ' ') +
+        at.map(x => x.i + 1).join(', ') + ' of ' + t.stops.length));
+      row.appendChild(a);
+    });
+    inner.appendChild(row);
+  }
 
   const bodyEl = el('div', 'panel-body');
 
@@ -2439,7 +2833,8 @@ function toggleRepo(id) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && openId) closePanel(true);
+  /* while Pathways is open, Escape belongs to it */
+  if (e.key === 'Escape' && openId && !document.documentElement.classList.contains('pw-open')) closePanel(true);
 });
 
 /* Column count changes on resize, so the panel's row anchor moves with it. */
@@ -2452,9 +2847,40 @@ window.addEventListener('resize', () => {
   }, 120);
 });
 
-/* A panel is linkable: #vision opens the Vision index on load. */
+/* ═══════════════════════════════════════════════════════════════════════
+   PATHWAYS — the 3D route map lives in assets/pathways.js and is only
+   fetched when someone asks for it (or hovers a link to it).
+   ═══════════════════════════════════════════════════════════════════════ */
+let pathwaysLoading = null;
+function loadPathways() {
+  if (window.Pathways) return Promise.resolve(window.Pathways);
+  if (!pathwaysLoading) pathwaysLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'assets/pathways.js';
+    s.onload = () => window.Pathways ? resolve(window.Pathways) : reject(new Error('Pathways did not start'));
+    s.onerror = () => { pathwaysLoading = null; reject(new Error('Pathways did not load')); };
+    document.head.appendChild(s);
+  });
+  return pathwaysLoading;
+}
+function openPathways(hash) {
+  document.documentElement.classList.add('pw-loading');
+  loadPathways()
+    .then(P => P.open({ hash }))
+    .catch(err => { if (window.console) console.warn(err.message); })
+    .then(() => document.documentElement.classList.remove('pw-loading'));
+}
+['pointerover', 'focusin'].forEach(type => document.addEventListener(type, e => {
+  if (e.target.closest && e.target.closest('a[href^="#pathways"]')) loadPathways().catch(() => {});
+}, { passive: true }));
+
+/* A panel is linkable: #vision opens the Vision index on load.
+   #pathways (optionally /track/stop) opens the route map. */
 function openFromHash() {
-  const id = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const raw = location.hash.replace(/^#/, '');
+  if (/^pathways(\/|$)/.test(raw)) { openPathways(location.hash); return; }
+  if (window.Pathways && window.Pathways.isOpen()) window.Pathways.close();
+  const id = decodeURIComponent(raw);
   if (id && live.some(r => r.id === id) && id !== openId) openRepo(id, true);
 }
 window.addEventListener('hashchange', openFromHash);
@@ -2565,5 +2991,6 @@ requestAnimationFrame(() => {
   }));
 }());
 </script>
+<script src="assets/card-art.js" defer></script>
 </body>
 </html>
