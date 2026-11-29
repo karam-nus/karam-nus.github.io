@@ -12,9 +12,10 @@
     var t = localStorage.getItem('theme');
     if (t === 'dark' || t === 'sepia') document.documentElement.dataset.theme = t;
     /* appearance panel: card style and art blur (see APPEARANCE, below) */
-    var c = localStorage.getItem('cards'), b = localStorage.getItem('blur');
+    var c = localStorage.getItem('cards'), b = localStorage.getItem('blur'), a = localStorage.getItem('accent');
     document.documentElement.dataset.cards = c === 'basic' ? 'basic' : 'art';
-    document.documentElement.dataset.blur = b === 'off' || b === 'heavy' ? b : 'soft';
+    document.documentElement.dataset.blur = b === 'off' || b === 'soft' ? b : 'heavy';
+    if (/^(terracotta|indigo|teal|moss|plum|ochre|rose)$/.test(a || '')) document.documentElement.dataset.accent = a;
   } catch (e) { /* localStorage unavailable (private mode) — defaults */ }
 
   /* Arm the brand intro here, before <body> is parsed, so the animation's
@@ -351,7 +352,7 @@ main, footer.wrap { position: relative; z-index: 1; }
   font-size: clamp(64px, 12vw, 148px);
   line-height: 1.05;
   letter-spacing: 0;
-  color: var(--text);
+  color: var(--accent);   /* see ACCENT, below */
   /* keeps the tails of the L and the ! off the sub-line at every size */
   padding-bottom: .12em;
 }
@@ -379,7 +380,7 @@ main, footer.wrap { position: relative; z-index: 1; }
   font-weight: 600;
   letter-spacing: -.025em;
   line-height: 1.05;
-  color: var(--text);
+  color: var(--accent);   /* see ACCENT, below */
   margin-bottom: 28px;
 }
 .section-gap { height: 84px; }
@@ -541,9 +542,9 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
    text. It is zoomed by the same step so the soft edge of the blur falls
    outside the card instead of leaving a pale rim inside it. card-art.js
    reads these two numbers to check text contrast against what is shown. */
-:root                    { --art-blur-px: 6;  --art-zoom: 1.07; }
+:root                    { --art-blur-px: 18; --art-zoom: 1.18; }   /* Dreamy, the default */
+html[data-blur="soft"]   { --art-blur-px: 6;  --art-zoom: 1.07; }
 html[data-blur="off"]    { --art-blur-px: 0;  --art-zoom: 1; }
-html[data-blur="heavy"]  { --art-blur-px: 18; --art-zoom: 1.18; }
 .card-art {
   position: absolute;
   inset: 0;
@@ -1096,6 +1097,23 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
 .footer-note a:hover { color: var(--text); border-color: currentColor; }
 .footer-links { display: inline-flex; gap: 20px; }
 
+/* ══ ACCENT: the colour of the hero line and the section headings ══
+   Chosen in the appearance panel. Each accent has a value per theme; all
+   clear 4.5:1 on their page (light 4.9–6.7, sepia 5.4–6.9, dark 7.9–11.3),
+   so they hold up even at body-text sizes. "Ink" keeps the text colour. */
+:root { --accent: var(--text); }
+html[data-accent="terracotta"], .acc-terracotta { --acc-l: #B04A26; --acc-s: #A1401F; --acc-d: #F0895F; }
+html[data-accent="indigo"],     .acc-indigo     { --acc-l: #4A4CC8; --acc-s: #4240B4; --acc-d: #A3A6FF; }
+html[data-accent="teal"],       .acc-teal       { --acc-l: #0B766E; --acc-s: #09675F; --acc-d: #45CFBF; }
+html[data-accent="moss"],       .acc-moss       { --acc-l: #4C7522; --acc-s: #43681D; --acc-d: #9AD268; }
+html[data-accent="plum"],       .acc-plum       { --acc-l: #8C3584; --acc-s: #7E2F78; --acc-d: #E58ADB; }
+html[data-accent="ochre"],      .acc-ochre      { --acc-l: #93640A; --acc-s: #7E5508; --acc-d: #F0BE4C; }
+html[data-accent="rose"],       .acc-rose       { --acc-l: #B8325A; --acc-s: #A62B50; --acc-d: #FF8FAF; }
+.acc-ink { --acc-l: var(--text); --acc-s: var(--text); --acc-d: var(--text); }
+html[data-accent]                      { --accent: var(--acc-l); }
+html[data-theme="sepia"][data-accent]  { --accent: var(--acc-s); }
+html[data-theme="dark"][data-accent]   { --accent: var(--acc-d); }
+
 /* ══ appearance: a sun button that opens a small settings panel ══
    Same shape as the reading preferences on the guide sites: a row per
    setting, a mono label on the left, a control on the right. Theme and
@@ -1178,6 +1196,24 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
 .seg input:disabled + label { cursor: default; }
 .sw { width: 11px; height: 11px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); }
 .sw-light { background: #FAF8F5; } .sw-sepia { background: #F2DFA4; } .sw-dark { background: #1A1A1E; }
+
+/* accent swatches: native radios drawn as dots */
+.swatches { display: flex; flex-wrap: wrap; gap: 7px; padding: 2px 0; }
+.swatches input { position: absolute; opacity: 0; width: 0; height: 0; }
+.swatches label {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--acc-l);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent);
+  transition: box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+html[data-theme="sepia"] .swatches label { background: var(--acc-s); }
+html[data-theme="dark"] .swatches label { background: var(--acc-d); }
+.swatches label:hover { transform: scale(1.1); }
+.swatches input:checked + label { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.swatches input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 5px; }
 
 /* the flip switch */
 .flip {
@@ -1293,7 +1329,7 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
       </nav>
       <button class="prefs-btn" id="prefs-open" type="button" title="Appearance"
               aria-haspopup="dialog" aria-expanded="false" aria-controls="prefs">
-        <span class="sr-only">Appearance: theme, card art and blur</span>
+        <span class="sr-only">Appearance: theme, accent, card art and blur</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
              stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>
           <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
@@ -1306,6 +1342,19 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
             <input type="radio" name="theme" id="th-light" value="light"><label for="th-light"><i class="sw sw-light"></i>Light</label>
             <input type="radio" name="theme" id="th-sepia" value="sepia"><label for="th-sepia"><i class="sw sw-sepia"></i>Sepia</label>
             <input type="radio" name="theme" id="th-dark" value="dark"><label for="th-dark"><i class="sw sw-dark"></i>Dark</label>
+          </div>
+        </div>
+        <div class="pf-row">
+          <span class="pf-k" id="pf-accent">Accent</span>
+          <div class="swatches" role="radiogroup" aria-labelledby="pf-accent">
+            <input type="radio" name="accent" id="ac-ink" value="ink"><label for="ac-ink" class="acc-ink" title="Ink"><span class="sr-only">Ink</span></label>
+            <input type="radio" name="accent" id="ac-terracotta" value="terracotta"><label for="ac-terracotta" class="acc-terracotta" title="Terracotta"><span class="sr-only">Terracotta</span></label>
+            <input type="radio" name="accent" id="ac-indigo" value="indigo"><label for="ac-indigo" class="acc-indigo" title="Indigo"><span class="sr-only">Indigo</span></label>
+            <input type="radio" name="accent" id="ac-teal" value="teal"><label for="ac-teal" class="acc-teal" title="Teal"><span class="sr-only">Teal</span></label>
+            <input type="radio" name="accent" id="ac-moss" value="moss"><label for="ac-moss" class="acc-moss" title="Moss"><span class="sr-only">Moss</span></label>
+            <input type="radio" name="accent" id="ac-plum" value="plum"><label for="ac-plum" class="acc-plum" title="Plum"><span class="sr-only">Plum</span></label>
+            <input type="radio" name="accent" id="ac-ochre" value="ochre"><label for="ac-ochre" class="acc-ochre" title="Ochre"><span class="sr-only">Ochre</span></label>
+            <input type="radio" name="accent" id="ac-rose" value="rose"><label for="ac-rose" class="acc-rose" title="Rose"><span class="sr-only">Rose</span></label>
           </div>
         </div>
         <div class="pf-row">
@@ -3085,11 +3134,14 @@ requestAnimationFrame(() => {
 
 /* ═══════════════════════════════════════════════════════════════════════
    APPEARANCE — the sun button's panel.
-     theme  light | sepia | dark   (key 'theme', shared with evolution.html)
-     cards  art | basic            generative art, or the original flat cards
-     blur   off | soft | heavy     softens the art only; text stays sharp
+     theme   light | sepia | dark   (key 'theme', shared with evolution.html)
+     accent  ink | terracotta | indigo | teal | moss | plum | ochre | rose
+             the hero line and section headings (shared with evolution.html)
+     cards   art | basic            generative art, or the original flat cards
+     blur    off | soft | heavy     softens the art only; text stays sharp.
+                                    heavy ("Dreamy") is the default
    Each is stored under its own localStorage key and mirrored on <html>
-   (data-theme, data-cards, data-blur) by the script in <head> before the
+   (data-theme, data-accent, data-cards, data-blur) by the script in <head> before the
    first paint, so a saved choice never flashes.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -3099,19 +3151,22 @@ requestAnimationFrame(() => {
   const flip = document.getElementById('pf-cards-flip');
   const flipLabel = document.getElementById('pf-cards-v');
   const blurRow = document.getElementById('pf-blur-row');
-  const OPTIONS = { theme: ['light', 'sepia', 'dark'], cards: ['art', 'basic'], blur: ['off', 'soft', 'heavy'] };
-  const DEFAULTS = { theme: 'light', cards: 'art', blur: 'soft' };
+  const OPTIONS = { theme: ['light', 'sepia', 'dark'], cards: ['art', 'basic'], blur: ['off', 'soft', 'heavy'],
+                    accent: ['ink', 'terracotta', 'indigo', 'teal', 'moss', 'plum', 'ochre', 'rose'] };
+  const DEFAULTS = { theme: 'light', cards: 'art', blur: 'heavy', accent: 'ink' };
 
   const read = k => {
     let v = null;
     try { v = localStorage.getItem(k); } catch (e) { /* no-op */ }
     return OPTIONS[k].indexOf(v) > -1 ? v : DEFAULTS[k];
   };
-  const prefs = { theme: read('theme'), cards: read('cards'), blur: read('blur') };
+  const prefs = { theme: read('theme'), accent: read('accent'), cards: read('cards'), blur: read('blur') };
 
   function paint() {
     /* light is the default theme and carries no attribute */
     if (prefs.theme === 'light') delete html.dataset.theme; else html.dataset.theme = prefs.theme;
+    /* ink is the default accent and carries no attribute */
+    if (prefs.accent === 'ink') delete html.dataset.accent; else html.dataset.accent = prefs.accent;
     html.dataset.cards = prefs.cards;
     html.dataset.blur = prefs.blur;
     document.querySelectorAll('.prefs input[type="radio"]').forEach(i => {
