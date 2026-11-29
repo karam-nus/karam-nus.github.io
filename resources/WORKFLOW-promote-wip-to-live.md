@@ -3,8 +3,13 @@
 Follow this when a repo that currently renders as a grey gradient WIP card has shipped its GitHub
 Pages site and is ready to appear as a coloured, clickable card with an in-page chapter index.
 
-Everything lives in a single file: [index.html](../index.html). There is no build step — edit,
-commit, push, done.
+All content lives in one file: [index.html](../index.html). There is no build step — edit,
+commit, push, done. Two scripts beside it draw things from that content and rarely need editing:
+
+- [assets/card-art.js](../assets/card-art.js) — the generative artwork on each Knowledge Base card
+  (see **CARD ART** below).
+- [assets/pathways.js](../assets/pathways.js) — the 3D **Pathways** route map, drawn from the
+  `stops` and `tracks` arrays in `index.html` (see Step 5b).
 
 ---
 
@@ -130,6 +135,24 @@ See PALETTE below. Two rules only:
    rhythm. If promoting a repo pushes the `ink` card into a bad spot, reassign colours across the
    whole grid; it takes thirty seconds and matters more than which repo gets which hue.
 
+### Step 5b — put it on the Pathways
+
+`index.html` has two arrays next to `repos`: `stops` (each a slice of one guide, named by its chapter
+groups) and `tracks` (ordered lists of stops — one route through the material). A promoted guide
+should appear on at least one track:
+
+1. Add one or more stops for it — `{ repo:'<id>', groups:['<group name>', …], name, can }`. `name` is
+   the short label on the map; `can` finishes the sentence "After this you can …". Group names must
+   match `groups[].name` exactly (a mismatch is logged to the console when Pathways opens). For a guide
+   with a single unnamed group, list chapter numbers in `chs` instead of `groups`.
+2. Thread the stop ids into the tracks they belong to, in reading order. A stop on two tracks becomes an
+   interchange automatically.
+3. If the guide was on a track as a dashed in-progress stop (`wip:true`), replace that stop rather than
+   adding a second one.
+
+Chapter lists, counts and links on the map are read from `repos`, so there is nothing else to keep in
+step. Open `/#pathways` and click the new stops to check them.
+
 ### Step 6 — verify locally
 
 ```bash
@@ -148,7 +171,12 @@ Walk this checklist:
 - [ ] Every chapter link in the expanded panel opens a real page (spot-check first, middle, last).
 - [ ] Scope badge matches the actual chapter count. It is derived, so a wrong number means the
       `groups` array is wrong — fix the data, not the badge.
-- [ ] Toggle light/dark — text is legible on the card in both.
+- [ ] Toggle light/dark — text is legible on the card in both. The card art picks its own text colour
+      and, if it must, adds a faint scrim to stay at WCAG AA; a heavy scrim means the art needs moving
+      (see CARD ART).
+- [ ] Hover the card — its artwork plays, then settles back when the pointer leaves.
+- [ ] `/#pathways` — the new stops are on the map and in the List view, and the guide's chapter panel
+      shows an "On the pathways" row.
 - [ ] Narrow the window to phone width — grid reflows, panel still lands below the right row.
 - [ ] Browser console is clean.
 
@@ -195,6 +223,26 @@ Live cards (`color` token → surface / text):
 | `sand` | `#EDD9AE` | `#1E1808` |
 | `pink` | `#F6BFE9` | `#20101C` |
 | `periwinkle` | `#C9C6F9` | `#12102A` |
+
+### CARD ART
+
+On top of its colour, every live card gets a piece of generative art from `assets/card-art.js`: one
+WebGL shader with twenty motifs, one per guide (attention as warped silk, Chips as an iridescent wafer,
+Quantization as a field crushed into steps…). The art is rendered once as a still poster and plays as
+a live loop while the pointer is over the card (or, on phones, while the card crosses the middle of the
+screen). The `color` token stays in use for the chapter panel's tint and as the fallback when WebGL is
+unavailable.
+
+To give a newly promoted guide its own piece, add a `GALLERY` entry keyed by the repo id:
+`[motif, c0, c1, c2, c3, c4]`. Each motif's comment in the shader says what its five colours do. A guide
+without an entry still gets art — a motif chosen from its id, with the palette of a guide that shares
+its colour token.
+
+Text colour is not chosen by hand. After each poster is drawn, the pixels behind the title,
+description, badge and arrow are sampled; the script picks dark or light ink per zone and adds the
+lightest scrim that reaches 4.5:1 (3:1 for the title and arrow). Card titles never break inside a word:
+they share one size across the grid, and a title that would still not fit turns 90° into a spine along
+the card's left edge.
 
 WIP cards take no `color`. They are plain grey (`.card-wip`) sitting on the shared gradient banner
 (`.wip-banner`), which is defined once in CSS. Nothing to choose, nothing to maintain.
