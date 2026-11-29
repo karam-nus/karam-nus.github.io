@@ -11,7 +11,11 @@
   try {
     var t = localStorage.getItem('theme');
     if (t === 'dark' || t === 'sepia') document.documentElement.dataset.theme = t;
-  } catch (e) { /* localStorage unavailable (private mode) — default to light */ }
+    /* appearance panel: card style and art blur (see APPEARANCE, below) */
+    var c = localStorage.getItem('cards'), b = localStorage.getItem('blur');
+    document.documentElement.dataset.cards = c === 'basic' ? 'basic' : 'art';
+    document.documentElement.dataset.blur = b === 'off' || b === 'heavy' ? b : 'soft';
+  } catch (e) { /* localStorage unavailable (private mode) — defaults */ }
 
   /* Arm the brand intro here, before <body> is parsed, so the animation's
      opening frame is the first thing painted — no flash of the settled state.
@@ -533,27 +537,43 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   pointer-events: none;
   background: var(--card-bg);
 }
+/* Blur, from the appearance panel. Only the artwork is blurred, never the
+   text. It is zoomed by the same step so the soft edge of the blur falls
+   outside the card instead of leaving a pale rim inside it. card-art.js
+   reads these two numbers to check text contrast against what is shown. */
+:root                    { --art-blur-px: 6;  --art-zoom: 1.07; }
+html[data-blur="off"]    { --art-blur-px: 0;  --art-zoom: 1; }
+html[data-blur="heavy"]  { --art-blur-px: 18; --art-zoom: 1.18; }
 .card-art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  transition: transform 1.6s cubic-bezier(.2,.7,.2,1);
+  filter: blur(calc(var(--art-blur-px) * 1px));
+  transform: scale(var(--art-zoom));
+  transition: transform 1.6s cubic-bezier(.2,.7,.2,1), filter .4s var(--ease);
 }
 /* The live frame appears at once (its first frame is the poster) and fades
    out over the poster when playback stops. */
-.card-art-live { opacity: 0; transition: opacity .6s var(--ease), transform 1.6s cubic-bezier(.2,.7,.2,1); }
-.card.is-playing .card-art-live { opacity: 1; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
-.card.is-playing .card-art { transform: scale(1.045); }
+.card-art-live { opacity: 0; transition: opacity .6s var(--ease), transform 1.6s cubic-bezier(.2,.7,.2,1), filter .4s var(--ease); }
+.card.is-playing .card-art-live { opacity: 1; transition: transform 1.6s cubic-bezier(.2,.7,.2,1), filter .4s var(--ease); }
+.card.is-playing .card-art { transform: scale(calc(var(--art-zoom) * 1.045)); }
+/* Card art switched off in the appearance panel: the original flat cards.
+   card-art.js also drops .has-art, so every rule below stops applying. */
+html[data-cards="basic"] .card-media { display: none; }
 .card-veil { position: absolute; inset: 0; }
 
-.card.has-art { border-color: transparent; }
+/* Ink chosen by card-art.js for this card's art: --art-fg for the title,
+   description and sign, --art-fg-foot for the badge and arrow. Kept apart
+   from --card-fg so the flat cards keep their own text colours. */
+.card.has-art { border-color: transparent; color: var(--art-fg, var(--card-fg)); }
+.card.has-art .card-toggle:focus-visible { outline-color: var(--art-fg, var(--card-fg)); }
 .card.has-art .card-desc { opacity: 1; }        /* contrast is checked at full ink */
 .card.has-art .card-sign { opacity: .85; }
-.card.has-art .card-badge { opacity: 1; color: var(--card-fg-foot, var(--card-fg)); }
-.card.has-art .card-arrow { color: var(--card-fg-foot, var(--card-fg)); }
-.card.has-art .card-arrow:focus-visible { outline-color: var(--card-fg-foot, var(--card-fg)); }
+.card.has-art .card-badge { opacity: 1; color: var(--art-fg-foot, var(--art-fg)); }
+.card.has-art .card-arrow { color: var(--art-fg-foot, var(--art-fg)); }
+.card.has-art .card-arrow:focus-visible { outline-color: var(--art-fg-foot, var(--art-fg)); }
 /* a slight tilt toward the cursor; --rx/--ry are written by the script */
 .card.has-art:hover {
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
@@ -1076,32 +1096,115 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
 .footer-note a:hover { color: var(--text); border-color: currentColor; }
 .footer-links { display: inline-flex; gap: 20px; }
 
-/* Three-way theme switch. Native same-name radios, so arrow-key navigation
-   and the radiogroup role come for free — no keyboard handling in JS. */
-.theme-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-.theme-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-.theme-switch label {
+/* ══ appearance: a sun button that opens a small settings panel ══
+   Same shape as the reading preferences on the guide sites: a row per
+   setting, a mono label on the left, a control on the right. Theme and
+   blur are native same-name radios styled as segments, so arrow keys and
+   the radiogroup role come for free; card art is a role="switch" button. */
+.prefs-btn {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--rule);
   border-radius: 50%;
+  background: transparent;
+  color: var(--text);
   cursor: pointer;
+  transition: background .2s var(--ease), border-color .2s var(--ease);
+}
+.prefs-btn:hover, .prefs-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-2); }
+.prefs-btn svg { width: 18px; height: 18px; display: block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.prefs-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+.prefs {
+  position: fixed;
+  z-index: 60;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px 10px;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: 0 18px 50px -18px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.06);
+  font-size: 13px;
   color: var(--text-2);
+}
+.prefs[hidden] { display: none; }
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.pf-row:last-of-type { border-bottom: 0; }
+.pf-k {
+  width: 68px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.pf-v { font-size: 13px; color: var(--text-2); }
+.pf-note { margin: 6px 0 2px; font-size: 12px; color: var(--text-2); }
+.pf-row.is-off { opacity: .45; }
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.seg input { position: absolute; opacity: 0; width: 0; height: 0; }
+.seg label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
   transition: background .2s var(--ease), color .2s var(--ease);
 }
-.theme-switch label svg { width: 15px; height: 15px; display: block; }
-.theme-switch label:hover { color: var(--text); }
-.theme-switch input:checked + label { background: var(--text); color: var(--bg); }
-.theme-switch input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.seg label:hover { color: var(--text); }
+.seg input:checked + label { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+.seg input:disabled + label { cursor: default; }
+.sw { width: 11px; height: 11px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); }
+.sw-light { background: #FAF8F5; } .sw-sepia { background: #F2DFA4; } .sw-dark { background: #1A1A1E; }
+
+/* the flip switch */
+.flip {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  cursor: pointer;
+  transition: background .25s var(--ease);
+}
+.flip[aria-checked="true"] { background: var(--text); }
+.flip::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  transition: transform .25s cubic-bezier(.3,.7,.2,1.2);
+}
+.flip[aria-checked="true"]::after { transform: translateX(18px); }
 
 /* ══════════════════════════════════════ narrow screens ══════════════ */
 
@@ -1135,7 +1238,8 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
   .topbar-name { font-size: 14px; }
   .topbar-links { gap: 12px; }
   .topbar-links a { font-size: 12px; }
-  .theme-switch label { width: 26px; height: 26px; }
+  .pf-k { width: 58px; }
+  .seg label { padding: 6px 8px; }
 }
 
 /* Short landscape phones: the hero must not eat the whole viewport. */
@@ -1153,11 +1257,12 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
   .dots::after { display: none; }
   .card, .card-arrow, .card:hover, .card:hover .card-arrow,
   .card.has-art:hover { transition: none; transform: none; }
-  .card-art, .card.is-playing .card-art { transition: none; transform: none; }
+  .card-art, .card.is-playing .card-art { transition: none; transform: scale(var(--art-zoom)); }
+  .prefs-btn svg, .flip::after { transition: none; }
   .grid.has-open .card:not(.is-open) { transition: none; }
   .card:hover { box-shadow: 0 0 0 2px var(--card-fg); }
   .panel { transition: none; }
-  .theme-switch label { transition: none; }
+  .seg label, .prefs-btn, .flip { transition: none; }
 }
 </style>
 </head>
@@ -1186,27 +1291,38 @@ html[data-theme="dark"] .card.has-art.is-open { box-shadow: none; }
         <a href="https://huggingface.co/karamjotsingh" target="_blank" rel="noopener">HuggingFace ↗</a>
         <a href="https://www.linkedin.com/in/karamjotsinghmalik/" target="_blank" rel="noopener">LinkedIn ↗</a>
       </nav>
-      <div class="theme-switch" role="radiogroup" aria-label="Colour theme">
-        <input type="radio" name="theme" id="th-light" value="light">
-        <label for="th-light" title="Light"><span class="sr-only">Light</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>
-            <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
-          </svg></label>
-
-        <input type="radio" name="theme" id="th-sepia" value="sepia">
-        <label for="th-sepia" title="Sepia"><span class="sr-only">Sepia</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-               aria-hidden="true"><circle cx="12" cy="12" r="8.2"/>
-            <path d="M12 3.8a8.2 8.2 0 010 16.4z" fill="currentColor" stroke="none"/>
-          </svg></label>
-
-        <input type="radio" name="theme" id="th-dark" value="dark">
-        <label for="th-dark" title="Dark"><span class="sr-only">Dark</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-               stroke-linejoin="round" aria-hidden="true">
-            <path d="M20.5 14.6A8.8 8.8 0 019.4 3.5a8.8 8.8 0 1011.1 11.1z"/>
-          </svg></label>
+      <button class="prefs-btn" id="prefs-open" type="button" title="Appearance"
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="prefs">
+        <span class="sr-only">Appearance: theme, card art and blur</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
+        </svg>
+      </button>
+      <div class="prefs" id="prefs" role="dialog" aria-label="Appearance" hidden>
+        <div class="pf-row">
+          <span class="pf-k" id="pf-theme">Theme</span>
+          <div class="seg" role="radiogroup" aria-labelledby="pf-theme">
+            <input type="radio" name="theme" id="th-light" value="light"><label for="th-light"><i class="sw sw-light"></i>Light</label>
+            <input type="radio" name="theme" id="th-sepia" value="sepia"><label for="th-sepia"><i class="sw sw-sepia"></i>Sepia</label>
+            <input type="radio" name="theme" id="th-dark" value="dark"><label for="th-dark"><i class="sw sw-dark"></i>Dark</label>
+          </div>
+        </div>
+        <div class="pf-row">
+          <span class="pf-k" id="pf-cards">Card art</span>
+          <button class="flip" id="pf-cards-flip" type="button" role="switch" aria-checked="true"
+                  aria-labelledby="pf-cards" aria-describedby="pf-cards-v"></button>
+          <span class="pf-v" id="pf-cards-v">Generative</span>
+        </div>
+        <div class="pf-row" id="pf-blur-row">
+          <span class="pf-k" id="pf-blur">Blur</span>
+          <div class="seg" role="radiogroup" aria-labelledby="pf-blur">
+            <input type="radio" name="blur" id="bl-off" value="off"><label for="bl-off">Off</label>
+            <input type="radio" name="blur" id="bl-soft" value="soft"><label for="bl-soft">Soft</label>
+            <input type="radio" name="blur" id="bl-heavy" value="heavy"><label for="bl-heavy">Dreamy</label>
+          </div>
+        </div>
+        <p class="pf-note">Saved in this browser only.</p>
       </div>
     </div>
   </div>
@@ -2967,28 +3083,91 @@ requestAnimationFrame(() => {
   start();
 }());
 
-/* ── theme toggle ── */
+/* ═══════════════════════════════════════════════════════════════════════
+   APPEARANCE — the sun button's panel.
+     theme  light | sepia | dark   (key 'theme', shared with evolution.html)
+     cards  art | basic            generative art, or the original flat cards
+     blur   off | soft | heavy     softens the art only; text stays sharp
+   Each is stored under its own localStorage key and mirrored on <html>
+   (data-theme, data-cards, data-blur) by the script in <head> before the
+   first paint, so a saved choice never flashes.
+   ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   const html = document.documentElement;
-  const THEMES = ['light', 'sepia', 'dark'];
-  const inputs = Array.from(document.querySelectorAll('input[name="theme"]'));
+  const btn = document.getElementById('prefs-open');
+  const box = document.getElementById('prefs');
+  const flip = document.getElementById('pf-cards-flip');
+  const flipLabel = document.getElementById('pf-cards-v');
+  const blurRow = document.getElementById('pf-blur-row');
+  const OPTIONS = { theme: ['light', 'sepia', 'dark'], cards: ['art', 'basic'], blur: ['off', 'soft', 'heavy'] };
+  const DEFAULTS = { theme: 'light', cards: 'art', blur: 'soft' };
 
-  function apply(theme) {
-    /* light is the default and carries no attribute */
-    if (theme === 'light') delete html.dataset.theme;
-    else html.dataset.theme = theme;
-    inputs.forEach(i => { i.checked = (i.value === theme); });
+  const read = k => {
+    let v = null;
+    try { v = localStorage.getItem(k); } catch (e) { /* no-op */ }
+    return OPTIONS[k].indexOf(v) > -1 ? v : DEFAULTS[k];
+  };
+  const prefs = { theme: read('theme'), cards: read('cards'), blur: read('blur') };
+
+  function paint() {
+    /* light is the default theme and carries no attribute */
+    if (prefs.theme === 'light') delete html.dataset.theme; else html.dataset.theme = prefs.theme;
+    html.dataset.cards = prefs.cards;
+    html.dataset.blur = prefs.blur;
+    document.querySelectorAll('.prefs input[type="radio"]').forEach(i => {
+      i.checked = prefs[i.name] === i.value;
+      if (i.name === 'blur') i.disabled = prefs.cards === 'basic';
+    });
+    flip.setAttribute('aria-checked', String(prefs.cards === 'art'));
+    flipLabel.textContent = prefs.cards === 'art' ? 'Generative' : 'Basic (original)';
+    blurRow.classList.toggle('is-off', prefs.cards === 'basic');
   }
 
-  let stored = null;
-  try { stored = localStorage.getItem('theme'); } catch (e) { /* no-op */ }
-  apply(THEMES.indexOf(stored) > -1 ? stored : 'light');
+  function set(k, v) {
+    prefs[k] = v;
+    try { localStorage.setItem(k, v); } catch (e) { /* no-op */ }
+    paint();
+    if (window.CardArt) {
+      if (k === 'cards') window.CardArt.setMode(v);
+      if (k === 'blur') window.CardArt.reink();
+    }
+  }
 
-  inputs.forEach(i => i.addEventListener('change', () => {
-    if (!i.checked) return;
-    try { localStorage.setItem('theme', i.value); } catch (e) { /* no-op */ }
-    apply(i.value);
-  }));
+  document.querySelectorAll('.prefs input[type="radio"]').forEach(i =>
+    i.addEventListener('change', () => { if (i.checked) set(i.name, i.value); }));
+  flip.addEventListener('click', () => set('cards', prefs.cards === 'art' ? 'basic' : 'art'));
+
+  /* The panel is fixed-position so it can never spill off a narrow screen:
+     it hangs under the button, right-aligned to it where there is room. */
+  function place() {
+    const r = btn.getBoundingClientRect();
+    const w = box.offsetWidth;
+    const left = Math.max(16, Math.min(r.right - w, window.innerWidth - w - 16));
+    box.style.left = left + 'px';
+    box.style.top = (r.bottom + 10) + 'px';
+  }
+  function open(show) {
+    box.hidden = !show;
+    btn.setAttribute('aria-expanded', String(show));
+    if (show) {
+      place();
+      const first = box.querySelector('input:checked');
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); open(box.hidden); });
+  document.addEventListener('click', e => {
+    if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) open(false);
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); open(false); btn.focus(); }
+  });
+  document.addEventListener('focusin', e => {
+    if (!box.hidden && !box.contains(e.target) && e.target !== btn) open(false);
+  });
+  window.addEventListener('resize', () => { if (!box.hidden) place(); });
+
+  paint();
 }());
 </script>
 <script src="assets/card-art.js" defer></script>
