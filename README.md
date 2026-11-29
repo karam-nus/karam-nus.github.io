@@ -858,12 +858,277 @@ Bytecode to dynamic programming — Python internals, metaprogramming, algorithm
 
 ---
 
+<details>
+<summary><kbd>QUANTIZATION</kbd> &nbsp;·&nbsp; 55 chapters &nbsp;<a href="https://karam-nus.github.io/quantization/">↗</a></summary>
+<br>
+
+The affine map to the accelerator — PTQ, QAT, GPTQ, AWQ, FP4, GGUF and kernels
+
+**Orientation**
+
+`00` [The Whole Field on One Page](https://karam-nus.github.io/quantization/00_grand_overview) · the six independent axes of every quantization decision
+
+**Foundations**
+
+`01` [Hardware & the Q/DQ Contract](https://karam-nus.github.io/quantization/01_hardware_and_the_qdq_contract) · what accelerators execute, when Q/DQ nodes are free, requantization  
+`02` [Number Formats & Bit Layouts](https://karam-nus.github.io/quantization/02_number_formats) · FP32 → FP4, INT8 → ternary, NF4, MXFP4, NVFP4  
+`03` [The Quantization Formula, Derived](https://karam-nus.github.io/quantization/03_the_quantization_formula) · affine vs symmetric, rounding vs clipping, SQNR, integer-only inference  
+`04` [Granularity](https://karam-nus.github.io/quantization/04_granularity) · per-tensor → channel → group → block → token, and what each costs  
+`05` [Q/DQ in the Graph](https://karam-nus.github.io/quantization/05_graph_representation) · fake vs real quant, ONNX QDQ, BN folding, residual scale sharing  
+`06` [Calibration](https://karam-nus.github.io/quantization/06_calibration) · min-max, percentile, KL, MSE, Hessian-weighted — and when each fails  
+`07` [Choosing the Targets](https://karam-nus.github.io/quantization/07_what_to_quantize) · weights, activations, KV cache, gradients — what each buys you
+
+**Methods & Regimes**
+
+`08` [Beyond PTQ vs QAT](https://karam-nus.github.io/quantization/08_method_taxonomy) · the six axes people miss  
+`09` [Dynamic vs Static](https://karam-nus.github.io/quantization/09_dynamic_vs_static) · runtime ranges: cheap for LLM decode, costly for CNN latency  
+`10` [Data-Free & Zero-Shot](https://karam-nus.github.io/quantization/10_data_free_quantization) · cross-layer equalization, bias correction, ZeroQ, HQQ  
+`11` [Layer-wise Reconstruction PTQ](https://karam-nus.github.io/quantization/11_reconstruction_ptq) · AdaRound, BRECQ, QDrop, OBQ — learned rounding  
+`12` [QAT Foundations](https://karam-nus.github.io/quantization/12_qat_foundations) · STE and its bias, LSQ, PACT, BN handling, recipes that converge  
+`13` [Quantization-Aware Distillation](https://karam-nus.github.io/quantization/13_quantization_aware_distillation) · quantized student, full-precision teacher  
+`14` [Mixed Precision & Bit Allocation](https://karam-nus.github.io/quantization/14_mixed_precision_search) · sensitivity, HAWQ, HAQ, Pareto frontiers  
+`15` [The Outlier Problem](https://karam-nus.github.io/quantization/15_outliers) · why outliers exist and the four fixes: clip, isolate, equalize, rotate  
+`16` [Non-Uniform & Codebook](https://karam-nus.github.io/quantization/16_nonuniform_and_codebook) · k-means, VQ/PQ, AQLM, QuIP# lattices, NF4
+
+**CNNs & Vision**
+
+`17` [What Breaks in a ConvNet](https://karam-nus.github.io/quantization/17_cnn_quantization_anatomy) · depthwise convs, SE blocks, residual requant, first/last layers  
+`18` [CNN PTQ Recipes](https://karam-nus.github.io/quantization/18_cnn_ptq_practice) · the canonical config and the escalation ladder  
+`19` [CNN QAT Recipes](https://karam-nus.github.io/quantization/19_cnn_qat_practice) · epoch budgets, observer/BN freezing, recovering MobileNetV3  
+`20` [Detection & Dense Prediction](https://karam-nus.github.io/quantization/20_detection_and_dense_prediction) · why detectors quantize worse than classifiers  
+`21` [Quantizing Vision Transformers](https://karam-nus.github.io/quantization/21_vision_transformers) · post-LayerNorm and post-Softmax distributions
+
+**LLM Quantization**
+
+`22` [Why LLMs Are Different](https://karam-nus.github.io/quantization/22_why_llms_differ) · memory-bound decode and the roofline argument  
+`23` [Weight-Only Baselines](https://karam-nus.github.io/quantization/23_weight_only_baselines) · LLM.int8(), NF4, HQQ, Quanto, TorchAO  
+`24` [GPTQ](https://karam-nus.github.io/quantization/24_gptq) · OBS → OBC → GPTQ derived, act-order, group size, damping  
+`25` [AWQ](https://karam-nus.github.io/quantization/25_awq) · activation-aware salience and the scale search  
+`26` [SmoothQuant](https://karam-nus.github.io/quantization/26_smoothquant) · the α migration rule, folding into LayerNorm  
+`27` [Rotation & Incoherence](https://karam-nus.github.io/quantization/27_rotation_methods) · QuaRot, SpinQuant, FlatQuant, DuQuant  
+`28` [W4A8 & Full-Stack Schemes](https://karam-nus.github.io/quantization/28_w4a8_and_fullstack) · QServe, Atom, OmniQuant — cheap dequantization  
+`29` [FP8 & FP4](https://karam-nus.github.io/quantization/29_fp8_and_fp4) · E4M3/E5M2 recipes, NVFP4 vs MXFP4  
+`30` [2-Bit and Below](https://karam-nus.github.io/quantization/30_extreme_low_bit) · QuIP#, AQLM, BitNet b1.58 — and where quality collapses  
+`31` [KV-Cache Quantization](https://karam-nus.github.io/quantization/31_kv_cache_quantization) · KIVI, KVQuant, FP8 KV, PagedAttention interaction  
+`32` [Fine-Tuning Quantized Models](https://karam-nus.github.io/quantization/32_quantized_finetuning) · QLoRA, LoftQ, QA-LoRA and the merge-time trap  
+`33` [MoE, SSMs & Multimodal](https://karam-nus.github.io/quantization/33_moe_ssm_multimodal) · per-expert scales, router precision, Mamba  
+`34` [Do LLM Methods Work on CNNs?](https://karam-nus.github.io/quantization/34_cross_pollination) · what transfers, what doesn’t, and the recipe
+
+**Formats**
+
+`35` [GGUF I — Container & Blocks](https://karam-nus.github.io/quantization/35_gguf_part1) · block-based layouts, Q4_0 … Q8_0 byte by byte  
+`36` [GGUF II — K-Quants & I-Quants](https://karam-nus.github.io/quantization/36_gguf_part2) · superblocks, IQ codebooks, imatrix, the selection table  
+`37` [Every Other Format](https://karam-nus.github.io/quantization/37_other_formats) · compressed-tensors, EXL2/3, ONNX, TFLite, MLX, CoreML
+
+**Frameworks & Kernels**
+
+`38` [PyTorch Quantization](https://karam-nus.github.io/quantization/38_pytorch_quantization) · eager → FX → PT2E, observers, TorchAO  
+`39` [Vendor & Edge Toolchains](https://karam-nus.github.io/quantization/39_deployment_toolchains) · TensorRT, ORT, OpenVINO, QNN, Hailo, CoreML  
+`40` [LLM Serving Stacks](https://karam-nus.github.io/quantization/40_llm_serving_stacks) · vLLM, SGLang, TensorRT-LLM, llama.cpp — which format runs where  
+`41` [How a Quantized Matmul Runs](https://karam-nus.github.io/quantization/41_quantized_kernels) · dp4a, Marlin/Machete, dequant-fused GEMV
+
+**Practice**
+
+`42` [Hands-On: Quantizing a CNN](https://karam-nus.github.io/quantization/42_handson_cnn_ptq) · calibrators from scratch, MobileNetV2 fails and recovers  
+`43` [Hands-On: Export & Deploy](https://karam-nus.github.io/quantization/43_handson_export_and_deploy) · PT2E → ONNX QDQ → ORT and TensorRT INT8  
+`44` [Hands-On: QAT From Scratch](https://karam-nus.github.io/quantization/44_handson_qat) · an STE function and LSQ quantizer by hand  
+`45` [Hands-On: Quantizing an LLM](https://karam-nus.github.io/quantization/45_handson_llm) · GPTQ, AWQ, SmoothQuant, FP8 served on vLLM  
+`46` [Hands-On: GGUF End to End](https://karam-nus.github.io/quantization/46_handson_gguf) · convert → imatrix → quantize → perplexity  
+`47` [The Debugging Playbook](https://karam-nus.github.io/quantization/47_debugging_playbook) · symptom → cause → diagnostic → fix  
+`48` [Evaluating Honestly](https://karam-nus.github.io/quantization/48_evaluating_quantized_models) · KL to the FP model, latency, energy, misleading comparisons  
+`49` [The Decision Guide](https://karam-nus.github.io/quantization/49_decision_guide) · flowcharts that end in a concrete recipe
+
+**Appendices**
+
+`A` [Glossary & Symbols](https://karam-nus.github.io/quantization/appendix_a_glossary) · every term and symbol, one definition each  
+`B` [Math Reference](https://karam-nus.github.io/quantization/appendix_b_math) · MSE-optimal scale, KL objective, OBS update, STE bias  
+`C` [Method Index](https://karam-nus.github.io/quantization/appendix_c_method_index) · every method × year × bits × granularity × tooling  
+`D` [Hardware Capability Matrix](https://karam-nus.github.io/quantization/appendix_d_hardware_matrix) · accelerator × precisions × accumulator × toolchain  
+`E` [Bibliography](https://karam-nus.github.io/quantization/appendix_e_bibliography) · the reading list by theme
+
+</details>
+
+---
+
+<details>
+<summary><kbd>MODEL OPTIMIZATION</kbd> &nbsp;·&nbsp; 26 chapters &nbsp;<a href="https://karam-nus.github.io/model-optimization/">↗</a></summary>
+<br>
+
+Ninety-nine ways to make a network smaller, faster and cheaper — formats to silicon
+
+**Foundations**
+
+`01` [The Optimization Landscape](https://karam-nus.github.io/model-optimization/01_landscape) · which of memory, latency, throughput or energy binds  
+`02` [Number Formats](https://karam-nus.github.io/model-optimization/02_number_formats) · FP32 to FP4, block floating point, OCP MX, NVFP4  
+`03` [Quantization Fundamentals](https://karam-nus.github.io/model-optimization/03_quantization_fundamentals) · the affine map, 6 dB per bit, granularity, integer GEMM  
+`04` [Calibration & Range Estimation](https://karam-nus.github.io/model-optimization/04_calibration) · observers, percentile, KL, MSE search, ACIQ  
+`05` [Arbitrary Bit-Width Quantization](https://karam-nus.github.io/model-optimization/05_arbitrary_bitwidth) · 3/5/6-bit packing, ExMy, bit-serial, Matryoshka
+
+**Post-Training Quantization**
+
+`06` [Classic PTQ](https://karam-nus.github.io/model-optimization/06_classic_ptq) · equalize, correct, round — CLE, AdaRound, BRECQ  
+`07` [LLM Weight-Only PTQ](https://karam-nus.github.io/model-optimization/07_llm_weight_only) · GPTQ implemented, AWQ, QuIP#, QTIP, GGUF, EXL3  
+`08` [Outliers, Rotations & W4A4](https://karam-nus.github.io/model-optimization/08_outliers_and_w4a4) · SmoothQuant, SpinQuant, QuaRot, NVFP4 on Blackwell  
+`09` [Mixed Precision & Sensitivity](https://karam-nus.github.io/model-optimization/09_mixed_precision) · HAWQ, HAQ, bits as a knapsack
+
+**Training-Aware Compression**
+
+`10` [Quantization-Aware Training](https://karam-nus.github.io/model-optimization/10_qat) · STE, LSQ, PACT, ParetoQ, BitNet b1.58  
+`11` [Knowledge Distillation & QAD](https://karam-nus.github.io/model-optimization/11_distillation) · logit and feature KD, on-policy distillation, QAD  
+`12` [LoRA, QLoRA & Variants](https://karam-nus.github.io/model-optimization/12_lora_peft) · NF4 bases, DoRA, LoftQ, merging without breaking
+
+**Sparsity & Pruning**
+
+`13` [Sparsity Patterns](https://karam-nus.github.io/model-optimization/13_sparsity) · 2:4 sparse tensor cores, activation and contextual sparsity  
+`14` [Pruning](https://karam-nus.github.io/model-optimization/14_pruning) · SparseGPT implemented, Wanda, Minitron, MoE expert pruning
+
+**Architecture**
+
+`15` [Low-Rank, Clustering & Palettization](https://karam-nus.github.io/model-optimization/15_low_rank_and_sharing) · SVD-LLM, SVDQuant, Deep Compression  
+`16` [Reparameterization, Compact Blocks & NAS](https://karam-nus.github.io/model-optimization/16_compact_architectures) · RepVGG, MobileOne, Once-for-All  
+`17` [Dynamic Inference](https://karam-nus.github.io/model-optimization/17_dynamic_inference) · early exit, token merging, EAGLE-3, KV eviction
+
+**Compilers & Hardware**
+
+`18` [Graph Optimization & Compilers](https://karam-nus.github.io/model-optimization/18_graph_optimization) · fusion, layout, memory planning, a toy compiler  
+`19` [Dataflow vs NPU Processing](https://karam-nus.github.io/model-optimization/19_dataflow_vs_npu) · systolic overlays vs spatial dataflow, FPGAs, wafer-scale
+
+**Practice**
+
+`20` [Stacking Techniques](https://karam-nus.github.io/model-optimization/20_stacking) · ordering rules, compatibility matrix, 14 recipes  
+`21` [Toolkits & Workflows](https://karam-nus.github.io/model-optimization/21_toolkits) · ModelOpt, llm-compressor, torchao, NNCF, AIMET  
+`22` [Evaluating & Debugging](https://karam-nus.github.io/model-optimization/22_evaluation_debugging) · KL and flip rates, honest comparisons, SQNR sweeps
+
+**Instruments**
+
+`T` [The Table of 99 Techniques](https://karam-nus.github.io/model-optimization/atlas) · filter every technique by data, model, hardware, risk  
+`F` [Technique Finder](https://karam-nus.github.io/model-optimization/finder) · five questions in, an ordered recipe out  
+`L` [The Bench](https://karam-nus.github.io/model-optimization/labs) · all eleven interactive labs  
+`G` [Glossary](https://karam-nus.github.io/model-optimization/glossary) · every term, linked to the chapter that develops it
+
+</details>
+
+---
+
+<details>
+<summary><kbd>MACHINE LEARNING</kbd> &nbsp;·&nbsp; 14 chapters &nbsp;<a href="https://karam-nus.github.io/machine-learning/">↗</a></summary>
+<br>
+
+Statistical learning, ISLP-style — regression and resampling to trees, SVMs and deep nets
+
+**Foundations**
+
+`01` [Introduction](https://karam-nus.github.io/machine-learning/01_introduction) · what statistical learning is and the data sets used throughout  
+`02` [Statistical Learning](https://karam-nus.github.io/machine-learning/02_statistical_learning) · prediction vs inference, bias–variance, flexibility  
+`03` [Linear Regression](https://karam-nus.github.io/machine-learning/03_linear_regression) · least squares, inference on coefficients, interactions  
+`04` [Classification](https://karam-nus.github.io/machine-learning/04_classification) · logistic regression, LDA, QDA, naive Bayes, KNN  
+`05` [Resampling Methods](https://karam-nus.github.io/machine-learning/05_resampling) · cross-validation and the bootstrap
+
+**Beyond Least Squares**
+
+`06` [Model Selection & Regularization](https://karam-nus.github.io/machine-learning/06_model_selection) · subset selection, ridge, lasso, PCR, PLS  
+`07` [Moving Beyond Linearity](https://karam-nus.github.io/machine-learning/07_beyond_linearity) · polynomials, splines, local regression, GAMs  
+`08` [Tree-Based Methods](https://karam-nus.github.io/machine-learning/08_tree_based_methods) · trees, bagging, random forests, boosting, BART  
+`09` [Support Vector Machines](https://karam-nus.github.io/machine-learning/09_support_vector_machines) · maximal margin, soft margins, kernels  
+`10` [Deep Learning](https://karam-nus.github.io/machine-learning/10_deep_learning) · MLPs, CNNs, RNNs, when to use them
+
+**Further Topics**
+
+`11` [Survival Analysis](https://karam-nus.github.io/machine-learning/11_survival_analysis) · censoring, Kaplan–Meier, Cox proportional hazards  
+`12` [Unsupervised Learning](https://karam-nus.github.io/machine-learning/12_unsupervised_learning) · PCA, matrix completion, k-means, hierarchical clustering  
+`13` [Multiple Testing](https://karam-nus.github.io/machine-learning/13_multiple_testing) · FWER, FDR, Benjamini–Hochberg, permutation tests
+
+**Interactive**
+
+`MAP` [The Concept Map](https://karam-nus.github.io/machine-learning/map) · every concept in the book on one map
+
+</details>
+
+---
+
+<details>
+<summary><kbd>MATHEMATICS</kbd> &nbsp;·&nbsp; 37 chapters &nbsp;<a href="https://karam-nus.github.io/math/">↗</a></summary>
+<br>
+
+Kreyszig in one-page chapters — and the math behind modern AI
+
+**A · Ordinary Differential Equations**
+
+`01` [First-Order ODEs](https://karam-nus.github.io/math/chapters/part-a-odes/01-first-order-odes) · slope fields; the logistic curve is the sigmoid  
+`02` [Second-Order Linear ODEs](https://karam-nus.github.io/math/chapters/part-a-odes/02-second-order-linear-odes) · springs, RLC circuits; momentum as a damped spring  
+`03` [Higher-Order Linear ODEs](https://karam-nus.github.io/math/chapters/part-a-odes/03-higher-order-linear-odes) · characteristic roots decide grow, decay or oscillate  
+`04` [Systems of ODEs · Phase Plane](https://karam-nus.github.io/math/chapters/part-a-odes/04-systems-phase-plane) · trace and determinant classify a system’s fate  
+`05` [Series Solutions · Special Functions](https://karam-nus.github.io/math/chapters/part-a-odes/05-series-solutions-special-functions) · Legendre and Bessel: drums, antennas  
+`06` [Laplace Transforms](https://karam-nus.github.io/math/chapters/part-a-odes/06-laplace-transforms) · calculus into algebra; steps, impulses, convolution
+
+**B · Linear Algebra · Vector Calculus**
+
+`07` [Matrices, Vectors & Linear Systems](https://karam-nus.github.io/math/chapters/part-b-linear-algebra-vector-calculus/07-linear-algebra-matrices-systems) · rank decides the fate of Ax = b  
+`08` [Matrix Eigenvalue Problems](https://karam-nus.github.io/math/chapters/part-b-linear-algebra-vector-calculus/08-eigenvalue-problems) · PageRank, PCA, Hessians  
+`09` [Grad, Div, Curl](https://karam-nus.github.io/math/chapters/part-b-linear-algebra-vector-calculus/09-vector-differential-calculus) · slope, outflow and swirl; backprop computes ∇L  
+`10` [Integral Theorems](https://karam-nus.github.io/math/chapters/part-b-linear-algebra-vector-calculus/10-vector-integral-calculus) · Green, Gauss and Stokes are one theorem
+
+**C · Fourier Analysis · PDEs**
+
+`11` [Fourier Analysis](https://karam-nus.github.io/math/chapters/part-c-fourier-pdes/11-fourier-analysis) · FFT, JPEG, positional encodings  
+`12` [Partial Differential Equations](https://karam-nus.github.io/math/chapters/part-c-fourier-pdes/12-partial-differential-equations) · waves and heat; heat reappears in diffusion models
+
+**D · Complex Analysis**
+
+`13` [Complex Numbers & Functions](https://karam-nus.github.io/math/chapters/part-d-complex-analysis/13-complex-numbers-functions) · multiplication is rotation; Cauchy–Riemann; RoPE  
+`14` [Complex Integration](https://karam-nus.github.io/math/chapters/part-d-complex-analysis/14-complex-integration) · Cauchy’s formula: the boundary decides the inside  
+`15` [Power Series · Taylor Series](https://karam-nus.github.io/math/chapters/part-d-complex-analysis/15-power-series-taylor-series) · radius of convergence = distance to the nearest pole  
+`16` [Laurent Series · Residues](https://karam-nus.github.io/math/chapters/part-d-complex-analysis/16-laurent-series-residue-integration) · hard real integrals by summing residues  
+`17` [Conformal Mapping](https://karam-nus.github.io/math/chapters/part-d-complex-analysis/17-conformal-mapping) · Joukowski airfoils, Smith charts  
+`18` [Potential Theory](https://karam-nus.github.io/math/chapters/part-d-complex-analysis/18-complex-analysis-potential-theory) · electrostatics, heat and flow from one potential
+
+**E · Numerics**
+
+`19` [Numerics in General](https://karam-nus.github.io/math/chapters/part-e-numerics/19-numerics-in-general) · floating point, Newton, splines; stable softmax  
+`20` [Numeric Linear Algebra](https://karam-nus.github.io/math/chapters/part-e-numerics/20-numeric-linear-algebra) · LU, condition numbers, least squares, power method  
+`21` [Numerics for ODEs & PDEs](https://karam-nus.github.io/math/chapters/part-e-numerics/21-numerics-odes-pdes) · stability and stiffness; samplers are ODE solvers
+
+**F · Optimization · Graphs**
+
+`22` [Optimization · Linear Programming](https://karam-nus.github.io/math/chapters/part-f-optimization-graphs/22-optimization-linear-programming) · steepest descent zig-zags; LP optima sit at vertices  
+`23` [Graphs · Combinatorial Optimization](https://karam-nus.github.io/math/chapters/part-f-optimization-graphs/23-graphs-combinatorial-optimization) · Dijkstra, spanning trees, max-flow, Bellman
+
+**G · Probability · Statistics**
+
+`24` [Data Analysis · Probability](https://karam-nus.github.io/math/chapters/part-g-probability-statistics/24-data-analysis-probability) · Bayes, distributions, the CLT, initialisation  
+`25` [Mathematical Statistics](https://karam-nus.github.io/math/chapters/part-g-probability-statistics/25-mathematical-statistics) · estimation, tests, regression; benchmark error bars
+
+**H · Math for AI**
+
+`26` [Matrix Calculus & Autodiff](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/26-matrix-calculus-autodiff) · Jacobians; backprop is the chain rule on a graph  
+`27` [Optimization for ML](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/27-optimization-for-ml) · SGD → Adam, KKT, schedules  
+`28` [Information Theory](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/28-information-theory) · entropy, KL, perplexity; prediction is compression  
+`29` [Bayesian Inference & Monte Carlo](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/29-bayesian-inference-sampling) · priors as regularisers, MCMC, variational inference  
+`30` [SVD, PCA, Embeddings & LoRA](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/30-low-rank-svd-pca) · rotate, stretch, rotate; keep the biggest stretches  
+`31` [Neural Networks & Transformers](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/31-neural-networks-transformers) · attention, √d scaling, RoPE, scaling laws  
+`32` [Number Formats & Quantization](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/32-number-formats-quantization) · FP8/FP4/INT4, scales, outliers, GPTQ/AWQ  
+`33` [Compression & Efficient Inference](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/33-efficient-inference) · roofline, KV cache, speculative decoding  
+`34` [Stochastic Processes & Diffusion](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/34-stochastic-processes-diffusion) · Brownian motion, Itô; diffusion reverses heat  
+`35` [Reinforcement Learning](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/35-reinforcement-learning) · Bellman, policy gradients, RLHF/DPO/GRPO  
+`36` [Agentic Workflows](https://karam-nus.github.io/math/chapters/part-h-math-for-ai/36-agentic-workflows) · reliability as pⁿ, voting, verify-and-retry
+
+**Appendix**
+
+`A3` [Formula Sheet](https://karam-nus.github.io/math/chapters/appendix/A3-auxiliary-formulas) · special functions, series, ∇ in curvilinear coordinates
+
+</details>
+
+---
+
 ## In Progress
 
-- **Quantization** · PTQ, QAT and the full quantization landscape
-- **Model Optimization** · Quantization, sparsity, pruning, NAS, distillation
 - **Training** · Training pipelines, recipes and scaling
-- **Machine Learning** · Classical ML foundations before the deep end
 - **HuggingFace** · The Hub, Transformers, Datasets and the HF toolchain
 - **JAX Essentials** · JAX, XLA and functional numerical computing
 - **Networking** · Static IPs, multi-GPU fabrics, DGX Spark QSFP setup
+
+## Apps
+
+*In development*
+
+- **Stock Notes** · A personal stock tracker that runs locally — your watchlist, your notes, your layout. Coming soon.

@@ -107,6 +107,9 @@
   --about-border: rgba(14,14,14,.09);
   --about-art:    1;
 
+  /* apps: the dashed edge of an unshipped card */
+  --app-edge: #C9C1B3;
+
   --ease: cubic-bezier(.4,0,.2,1);
 }
 
@@ -131,6 +134,8 @@ html[data-theme="sepia"] {
   --about-art:    1;
 
   --c-ink-panel: #A2998A;
+
+  --app-edge: #D4BC7C;
 }
 
 html[data-theme="dark"] {
@@ -160,6 +165,8 @@ html[data-theme="dark"] {
   --about-bg:     rgba(26,26,31,.72);
   --about-border: rgba(255,255,255,.10);
   --about-art:    .34;   /* the bloom is a hint on a dark page, not a picture */
+
+  --app-edge: #3A3A42;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -390,6 +397,10 @@ main, footer.wrap { position: relative; z-index: 1; }
 @media (max-width: 600px) {
   .grid { grid-template-columns: 1fr; }
 }
+/* Columns stay equal. Without this a long one-word title ("Vectorization",
+   "Optimization") sets its column's min-content width and the four tracks
+   overflow the page column. */
+.grid > * { min-width: 0; }
 
 .card {
   position: relative;
@@ -402,6 +413,7 @@ main, footer.wrap { position: relative; z-index: 1; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  container-type: inline-size;   /* the title scales with the card, below */
   transition: transform .22s var(--ease), box-shadow .22s var(--ease), filter .22s var(--ease);
 }
 .card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0,0,0,.14); }
@@ -454,6 +466,13 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   line-height: 1.05;
   padding-right: 28px;
   min-height: 2.1em;   /* two lines */
+  overflow-wrap: break-word;
+}
+/* Sized to the card, so the longest single word ("Vectorization", 223px at
+   36px) plus the room kept for the +/− sign fits at every column count:
+   about 29px in a 4-up row at 1200px, the full 36px from two columns down. */
+@supports (font-size: 1cqi) {
+  .card .card-title { font-size: clamp(26px, 13.6cqi, 36px); }
 }
 .card-desc {
   font-size: 17px;
@@ -505,6 +524,7 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
 @media (max-width: 600px) {
   .card { min-height: 250px; padding: 26px 24px 22px; }
   .card-title { font-size: 32px; }
+  @supports (font-size: 1cqi) { .card .card-title { font-size: clamp(26px, 13.6cqi, 32px); } }
 }
 
 /* ══════════════════════════════════════ 4. expansion panel ══════════ */
@@ -770,6 +790,77 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   }
 }
 
+/* ══════════════════════════════════════ 5b. apps ═════════════════════ */
+
+/* Apps are things to use, not read, so they get their own surface: plain
+   page-coloured paper with a dashed edge that says "not shipped yet". Opaque,
+   so the dotted grid stops at it. */
+.apps-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -12px 0 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.apps-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #D99A1E;
+  box-shadow: 0 0 0 4px rgba(217,154,30,.22);
+  animation: apps-pulse 2.4s var(--ease) infinite;
+}
+@keyframes apps-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(217,154,30,.22); }
+  50%      { box-shadow: 0 0 0 7px rgba(217,154,30,.05); }
+}
+
+.card-app {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 16px;
+  border: 1.5px dashed var(--app-edge);
+  color: var(--text);
+  background: var(--surface);
+}
+.card-app .card-title { padding-right: 0; min-height: 0; }
+.card-app .card-desc { color: var(--text-2); opacity: 1; min-height: 0; margin-top: 14px; }
+.app-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 26px;
+}
+.app-soon {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--text-2);
+  white-space: nowrap;
+  padding-bottom: 6px;
+}
+.app-spark { width: 112px; height: 40px; flex-shrink: 0; }
+.app-spark .line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app-spark .area { fill: var(--c-mint); opacity: .75; }
+.app-spark .dot  { fill: var(--text); }
+
+@media (max-width: 600px) {
+  .card-app { min-height: 240px; padding: 24px 22px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .apps-dot { animation: none; } }
+
 /* ══════════════════════════════════════ 6. about ════════════════════ */
 
 /* Three stacked layers: a soft floral wash, a scrim for legibility, then the
@@ -1017,6 +1108,14 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
       <div class="grid" id="grid-wip"></div>
     </section>
   </div>
+
+  <div class="section-gap"></div>
+
+  <section class="section wrap" aria-labelledby="apps-title">
+    <h2 class="section-title" id="apps-title">Apps</h2>
+    <p class="apps-stage"><span class="apps-dot" aria-hidden="true"></span>In development</p>
+    <div class="grid" id="grid-apps"></div>
+  </section>
 
   <div class="wrap">
     <section class="about" aria-labelledby="about-label">
@@ -1777,14 +1876,243 @@ const repos = [
     ]
   },
 
+  {
+    id:'quantization', label:'Quantization', color:'mint', status:'live',
+    blurb:'The affine map to the accelerator — PTQ, QAT, GPTQ, AWQ, FP4, GGUF and kernels',
+    url:'https://karam-nus.github.io/quantization/',
+    base:'https://karam-nus.github.io/quantization/',
+    groups:[
+      {name:'Orientation',chs:[
+        {n:'00',t:'The Whole Field on One Page',u:'00_grand_overview',d:'the six independent axes of every quantization decision'},
+      ]},
+      {name:'Foundations',chs:[
+        {n:'01',t:'Hardware & the Q/DQ Contract',u:'01_hardware_and_the_qdq_contract',d:'what accelerators execute, when Q/DQ nodes are free, requantization'},
+        {n:'02',t:'Number Formats & Bit Layouts',u:'02_number_formats',d:'FP32 → FP4, INT8 → ternary, NF4, MXFP4, NVFP4'},
+        {n:'03',t:'The Quantization Formula, Derived',u:'03_the_quantization_formula',d:'affine vs symmetric, rounding vs clipping, SQNR, integer-only inference'},
+        {n:'04',t:'Granularity',u:'04_granularity',d:'per-tensor → channel → group → block → token, and what each costs'},
+        {n:'05',t:'Q/DQ in the Graph',u:'05_graph_representation',d:'fake vs real quant, ONNX QDQ, BN folding, residual scale sharing'},
+        {n:'06',t:'Calibration',u:'06_calibration',d:'min-max, percentile, KL, MSE, Hessian-weighted — and when each fails'},
+        {n:'07',t:'Choosing the Targets',u:'07_what_to_quantize',d:'weights, activations, KV cache, gradients — what each buys you'},
+      ]},
+      {name:'Methods & Regimes',chs:[
+        {n:'08',t:'Beyond PTQ vs QAT',u:'08_method_taxonomy',d:'the six axes people miss'},
+        {n:'09',t:'Dynamic vs Static',u:'09_dynamic_vs_static',d:'runtime ranges: cheap for LLM decode, costly for CNN latency'},
+        {n:'10',t:'Data-Free & Zero-Shot',u:'10_data_free_quantization',d:'cross-layer equalization, bias correction, ZeroQ, HQQ'},
+        {n:'11',t:'Layer-wise Reconstruction PTQ',u:'11_reconstruction_ptq',d:'AdaRound, BRECQ, QDrop, OBQ — learned rounding'},
+        {n:'12',t:'QAT Foundations',u:'12_qat_foundations',d:'STE and its bias, LSQ, PACT, BN handling, recipes that converge'},
+        {n:'13',t:'Quantization-Aware Distillation',u:'13_quantization_aware_distillation',d:'quantized student, full-precision teacher'},
+        {n:'14',t:'Mixed Precision & Bit Allocation',u:'14_mixed_precision_search',d:'sensitivity, HAWQ, HAQ, Pareto frontiers'},
+        {n:'15',t:'The Outlier Problem',u:'15_outliers',d:'why outliers exist and the four fixes: clip, isolate, equalize, rotate'},
+        {n:'16',t:'Non-Uniform & Codebook',u:'16_nonuniform_and_codebook',d:'k-means, VQ/PQ, AQLM, QuIP# lattices, NF4'},
+      ]},
+      {name:'CNNs & Vision',chs:[
+        {n:'17',t:'What Breaks in a ConvNet',u:'17_cnn_quantization_anatomy',d:'depthwise convs, SE blocks, residual requant, first/last layers'},
+        {n:'18',t:'CNN PTQ Recipes',u:'18_cnn_ptq_practice',d:'the canonical config and the escalation ladder'},
+        {n:'19',t:'CNN QAT Recipes',u:'19_cnn_qat_practice',d:'epoch budgets, observer/BN freezing, recovering MobileNetV3'},
+        {n:'20',t:'Detection & Dense Prediction',u:'20_detection_and_dense_prediction',d:'why detectors quantize worse than classifiers'},
+        {n:'21',t:'Quantizing Vision Transformers',u:'21_vision_transformers',d:'post-LayerNorm and post-Softmax distributions'},
+      ]},
+      {name:'LLM Quantization',chs:[
+        {n:'22',t:'Why LLMs Are Different',u:'22_why_llms_differ',d:'memory-bound decode and the roofline argument'},
+        {n:'23',t:'Weight-Only Baselines',u:'23_weight_only_baselines',d:'LLM.int8(), NF4, HQQ, Quanto, TorchAO'},
+        {n:'24',t:'GPTQ',u:'24_gptq',d:'OBS → OBC → GPTQ derived, act-order, group size, damping'},
+        {n:'25',t:'AWQ',u:'25_awq',d:'activation-aware salience and the scale search'},
+        {n:'26',t:'SmoothQuant',u:'26_smoothquant',d:'the α migration rule, folding into LayerNorm'},
+        {n:'27',t:'Rotation & Incoherence',u:'27_rotation_methods',d:'QuaRot, SpinQuant, FlatQuant, DuQuant'},
+        {n:'28',t:'W4A8 & Full-Stack Schemes',u:'28_w4a8_and_fullstack',d:'QServe, Atom, OmniQuant — cheap dequantization'},
+        {n:'29',t:'FP8 & FP4',u:'29_fp8_and_fp4',d:'E4M3/E5M2 recipes, NVFP4 vs MXFP4'},
+        {n:'30',t:'2-Bit and Below',u:'30_extreme_low_bit',d:'QuIP#, AQLM, BitNet b1.58 — and where quality collapses'},
+        {n:'31',t:'KV-Cache Quantization',u:'31_kv_cache_quantization',d:'KIVI, KVQuant, FP8 KV, PagedAttention interaction'},
+        {n:'32',t:'Fine-Tuning Quantized Models',u:'32_quantized_finetuning',d:'QLoRA, LoftQ, QA-LoRA and the merge-time trap'},
+        {n:'33',t:'MoE, SSMs & Multimodal',u:'33_moe_ssm_multimodal',d:'per-expert scales, router precision, Mamba'},
+        {n:'34',t:'Do LLM Methods Work on CNNs?',u:'34_cross_pollination',d:'what transfers, what doesn’t, and the recipe'},
+      ]},
+      {name:'Formats',chs:[
+        {n:'35',t:'GGUF I — Container & Blocks',u:'35_gguf_part1',d:'block-based layouts, Q4_0 … Q8_0 byte by byte'},
+        {n:'36',t:'GGUF II — K-Quants & I-Quants',u:'36_gguf_part2',d:'superblocks, IQ codebooks, imatrix, the selection table'},
+        {n:'37',t:'Every Other Format',u:'37_other_formats',d:'compressed-tensors, EXL2/3, ONNX, TFLite, MLX, CoreML'},
+      ]},
+      {name:'Frameworks & Kernels',chs:[
+        {n:'38',t:'PyTorch Quantization',u:'38_pytorch_quantization',d:'eager → FX → PT2E, observers, TorchAO'},
+        {n:'39',t:'Vendor & Edge Toolchains',u:'39_deployment_toolchains',d:'TensorRT, ORT, OpenVINO, QNN, Hailo, CoreML'},
+        {n:'40',t:'LLM Serving Stacks',u:'40_llm_serving_stacks',d:'vLLM, SGLang, TensorRT-LLM, llama.cpp — which format runs where'},
+        {n:'41',t:'How a Quantized Matmul Runs',u:'41_quantized_kernels',d:'dp4a, Marlin/Machete, dequant-fused GEMV'},
+      ]},
+      {name:'Practice',chs:[
+        {n:'42',t:'Hands-On: Quantizing a CNN',u:'42_handson_cnn_ptq',d:'calibrators from scratch, MobileNetV2 fails and recovers'},
+        {n:'43',t:'Hands-On: Export & Deploy',u:'43_handson_export_and_deploy',d:'PT2E → ONNX QDQ → ORT and TensorRT INT8'},
+        {n:'44',t:'Hands-On: QAT From Scratch',u:'44_handson_qat',d:'an STE function and LSQ quantizer by hand'},
+        {n:'45',t:'Hands-On: Quantizing an LLM',u:'45_handson_llm',d:'GPTQ, AWQ, SmoothQuant, FP8 served on vLLM'},
+        {n:'46',t:'Hands-On: GGUF End to End',u:'46_handson_gguf',d:'convert → imatrix → quantize → perplexity'},
+        {n:'47',t:'The Debugging Playbook',u:'47_debugging_playbook',d:'symptom → cause → diagnostic → fix'},
+        {n:'48',t:'Evaluating Honestly',u:'48_evaluating_quantized_models',d:'KL to the FP model, latency, energy, misleading comparisons'},
+        {n:'49',t:'The Decision Guide',u:'49_decision_guide',d:'flowcharts that end in a concrete recipe'},
+      ]},
+      {name:'Appendices',chs:[
+        {n:'A',t:'Glossary & Symbols',u:'appendix_a_glossary',d:'every term and symbol, one definition each'},
+        {n:'B',t:'Math Reference',u:'appendix_b_math',d:'MSE-optimal scale, KL objective, OBS update, STE bias'},
+        {n:'C',t:'Method Index',u:'appendix_c_method_index',d:'every method × year × bits × granularity × tooling'},
+        {n:'D',t:'Hardware Capability Matrix',u:'appendix_d_hardware_matrix',d:'accelerator × precisions × accumulator × toolchain'},
+        {n:'E',t:'Bibliography',u:'appendix_e_bibliography',d:'the reading list by theme'},
+      ]},
+    ]
+  },
+  {
+    id:'model-optimization', label:'Model Optimization', color:'salmon', status:'live',
+    blurb:'Ninety-nine ways to make a network smaller, faster and cheaper — formats to silicon',
+    url:'https://karam-nus.github.io/model-optimization/',
+    base:'https://karam-nus.github.io/model-optimization/',
+    groups:[
+      {name:'Foundations',chs:[
+        {n:'01',t:'The Optimization Landscape',u:'01_landscape',d:'which of memory, latency, throughput or energy binds'},
+        {n:'02',t:'Number Formats',u:'02_number_formats',d:'FP32 to FP4, block floating point, OCP MX, NVFP4'},
+        {n:'03',t:'Quantization Fundamentals',u:'03_quantization_fundamentals',d:'the affine map, 6 dB per bit, granularity, integer GEMM'},
+        {n:'04',t:'Calibration & Range Estimation',u:'04_calibration',d:'observers, percentile, KL, MSE search, ACIQ'},
+        {n:'05',t:'Arbitrary Bit-Width Quantization',u:'05_arbitrary_bitwidth',d:'3/5/6-bit packing, ExMy, bit-serial, Matryoshka'},
+      ]},
+      {name:'Post-Training Quantization',chs:[
+        {n:'06',t:'Classic PTQ',u:'06_classic_ptq',d:'equalize, correct, round — CLE, AdaRound, BRECQ'},
+        {n:'07',t:'LLM Weight-Only PTQ',u:'07_llm_weight_only',d:'GPTQ implemented, AWQ, QuIP#, QTIP, GGUF, EXL3'},
+        {n:'08',t:'Outliers, Rotations & W4A4',u:'08_outliers_and_w4a4',d:'SmoothQuant, SpinQuant, QuaRot, NVFP4 on Blackwell'},
+        {n:'09',t:'Mixed Precision & Sensitivity',u:'09_mixed_precision',d:'HAWQ, HAQ, bits as a knapsack'},
+      ]},
+      {name:'Training-Aware Compression',chs:[
+        {n:'10',t:'Quantization-Aware Training',u:'10_qat',d:'STE, LSQ, PACT, ParetoQ, BitNet b1.58'},
+        {n:'11',t:'Knowledge Distillation & QAD',u:'11_distillation',d:'logit and feature KD, on-policy distillation, QAD'},
+        {n:'12',t:'LoRA, QLoRA & Variants',u:'12_lora_peft',d:'NF4 bases, DoRA, LoftQ, merging without breaking'},
+      ]},
+      {name:'Sparsity & Pruning',chs:[
+        {n:'13',t:'Sparsity Patterns',u:'13_sparsity',d:'2:4 sparse tensor cores, activation and contextual sparsity'},
+        {n:'14',t:'Pruning',u:'14_pruning',d:'SparseGPT implemented, Wanda, Minitron, MoE expert pruning'},
+      ]},
+      {name:'Architecture',chs:[
+        {n:'15',t:'Low-Rank, Clustering & Palettization',u:'15_low_rank_and_sharing',d:'SVD-LLM, SVDQuant, Deep Compression'},
+        {n:'16',t:'Reparameterization, Compact Blocks & NAS',u:'16_compact_architectures',d:'RepVGG, MobileOne, Once-for-All'},
+        {n:'17',t:'Dynamic Inference',u:'17_dynamic_inference',d:'early exit, token merging, EAGLE-3, KV eviction'},
+      ]},
+      {name:'Compilers & Hardware',chs:[
+        {n:'18',t:'Graph Optimization & Compilers',u:'18_graph_optimization',d:'fusion, layout, memory planning, a toy compiler'},
+        {n:'19',t:'Dataflow vs NPU Processing',u:'19_dataflow_vs_npu',d:'systolic overlays vs spatial dataflow, FPGAs, wafer-scale'},
+      ]},
+      {name:'Practice',chs:[
+        {n:'20',t:'Stacking Techniques',u:'20_stacking',d:'ordering rules, compatibility matrix, 14 recipes'},
+        {n:'21',t:'Toolkits & Workflows',u:'21_toolkits',d:'ModelOpt, llm-compressor, torchao, NNCF, AIMET'},
+        {n:'22',t:'Evaluating & Debugging',u:'22_evaluation_debugging',d:'KL and flip rates, honest comparisons, SQNR sweeps'},
+      ]},
+      {name:'Instruments',chs:[
+        {n:'T',t:'The Table of 99 Techniques',u:'atlas',d:'filter every technique by data, model, hardware, risk'},
+        {n:'F',t:'Technique Finder',u:'finder',d:'five questions in, an ordered recipe out'},
+        {n:'L',t:'The Bench',u:'labs',d:'all eleven interactive labs'},
+        {n:'G',t:'Glossary',u:'glossary',d:'every term, linked to the chapter that develops it'},
+      ]},
+    ]
+  },
+  {
+    id:'machine-learning', label:'Machine Learning', color:'butter', status:'live',
+    blurb:'Statistical learning, ISLP-style — regression and resampling to trees, SVMs and deep nets',
+    url:'https://karam-nus.github.io/machine-learning/',
+    base:'https://karam-nus.github.io/machine-learning/',
+    groups:[
+      {name:'Foundations',chs:[
+        {n:'01',t:'Introduction',u:'01_introduction',d:'what statistical learning is and the data sets used throughout'},
+        {n:'02',t:'Statistical Learning',u:'02_statistical_learning',d:'prediction vs inference, bias–variance, flexibility'},
+        {n:'03',t:'Linear Regression',u:'03_linear_regression',d:'least squares, inference on coefficients, interactions'},
+        {n:'04',t:'Classification',u:'04_classification',d:'logistic regression, LDA, QDA, naive Bayes, KNN'},
+        {n:'05',t:'Resampling Methods',u:'05_resampling',d:'cross-validation and the bootstrap'},
+      ]},
+      {name:'Beyond Least Squares',chs:[
+        {n:'06',t:'Model Selection & Regularization',u:'06_model_selection',d:'subset selection, ridge, lasso, PCR, PLS'},
+        {n:'07',t:'Moving Beyond Linearity',u:'07_beyond_linearity',d:'polynomials, splines, local regression, GAMs'},
+        {n:'08',t:'Tree-Based Methods',u:'08_tree_based_methods',d:'trees, bagging, random forests, boosting, BART'},
+        {n:'09',t:'Support Vector Machines',u:'09_support_vector_machines',d:'maximal margin, soft margins, kernels'},
+        {n:'10',t:'Deep Learning',u:'10_deep_learning',d:'MLPs, CNNs, RNNs, when to use them'},
+      ]},
+      {name:'Further Topics',chs:[
+        {n:'11',t:'Survival Analysis',u:'11_survival_analysis',d:'censoring, Kaplan–Meier, Cox proportional hazards'},
+        {n:'12',t:'Unsupervised Learning',u:'12_unsupervised_learning',d:'PCA, matrix completion, k-means, hierarchical clustering'},
+        {n:'13',t:'Multiple Testing',u:'13_multiple_testing',d:'FWER, FDR, Benjamini–Hochberg, permutation tests'},
+      ]},
+      {name:'Interactive',chs:[
+        {n:'MAP',t:'The Concept Map',u:'map',d:'every concept in the book on one map'},
+      ]},
+    ]
+  },
+  {
+    id:'math', label:'Mathematics', color:'teal', status:'live',
+    blurb:'Kreyszig in one-page chapters — and the math behind modern AI',
+    url:'https://karam-nus.github.io/math/',
+    base:'https://karam-nus.github.io/math/chapters/',
+    groups:[
+      {name:'A · Ordinary Differential Equations',chs:[
+        {n:'01',t:'First-Order ODEs',u:'part-a-odes/01-first-order-odes',d:'slope fields; the logistic curve is the sigmoid'},
+        {n:'02',t:'Second-Order Linear ODEs',u:'part-a-odes/02-second-order-linear-odes',d:'springs, RLC circuits; momentum as a damped spring'},
+        {n:'03',t:'Higher-Order Linear ODEs',u:'part-a-odes/03-higher-order-linear-odes',d:'characteristic roots decide grow, decay or oscillate'},
+        {n:'04',t:'Systems of ODEs · Phase Plane',u:'part-a-odes/04-systems-phase-plane',d:'trace and determinant classify a system’s fate'},
+        {n:'05',t:'Series Solutions · Special Functions',u:'part-a-odes/05-series-solutions-special-functions',d:'Legendre and Bessel: drums, antennas'},
+        {n:'06',t:'Laplace Transforms',u:'part-a-odes/06-laplace-transforms',d:'calculus into algebra; steps, impulses, convolution'},
+      ]},
+      {name:'B · Linear Algebra · Vector Calculus',chs:[
+        {n:'07',t:'Matrices, Vectors & Linear Systems',u:'part-b-linear-algebra-vector-calculus/07-linear-algebra-matrices-systems',d:'rank decides the fate of Ax = b'},
+        {n:'08',t:'Matrix Eigenvalue Problems',u:'part-b-linear-algebra-vector-calculus/08-eigenvalue-problems',d:'PageRank, PCA, Hessians'},
+        {n:'09',t:'Grad, Div, Curl',u:'part-b-linear-algebra-vector-calculus/09-vector-differential-calculus',d:'slope, outflow and swirl; backprop computes ∇L'},
+        {n:'10',t:'Integral Theorems',u:'part-b-linear-algebra-vector-calculus/10-vector-integral-calculus',d:'Green, Gauss and Stokes are one theorem'},
+      ]},
+      {name:'C · Fourier Analysis · PDEs',chs:[
+        {n:'11',t:'Fourier Analysis',u:'part-c-fourier-pdes/11-fourier-analysis',d:'FFT, JPEG, positional encodings'},
+        {n:'12',t:'Partial Differential Equations',u:'part-c-fourier-pdes/12-partial-differential-equations',d:'waves and heat; heat reappears in diffusion models'},
+      ]},
+      {name:'D · Complex Analysis',chs:[
+        {n:'13',t:'Complex Numbers & Functions',u:'part-d-complex-analysis/13-complex-numbers-functions',d:'multiplication is rotation; Cauchy–Riemann; RoPE'},
+        {n:'14',t:'Complex Integration',u:'part-d-complex-analysis/14-complex-integration',d:'Cauchy’s formula: the boundary decides the inside'},
+        {n:'15',t:'Power Series · Taylor Series',u:'part-d-complex-analysis/15-power-series-taylor-series',d:'radius of convergence = distance to the nearest pole'},
+        {n:'16',t:'Laurent Series · Residues',u:'part-d-complex-analysis/16-laurent-series-residue-integration',d:'hard real integrals by summing residues'},
+        {n:'17',t:'Conformal Mapping',u:'part-d-complex-analysis/17-conformal-mapping',d:'Joukowski airfoils, Smith charts'},
+        {n:'18',t:'Potential Theory',u:'part-d-complex-analysis/18-complex-analysis-potential-theory',d:'electrostatics, heat and flow from one potential'},
+      ]},
+      {name:'E · Numerics',chs:[
+        {n:'19',t:'Numerics in General',u:'part-e-numerics/19-numerics-in-general',d:'floating point, Newton, splines; stable softmax'},
+        {n:'20',t:'Numeric Linear Algebra',u:'part-e-numerics/20-numeric-linear-algebra',d:'LU, condition numbers, least squares, power method'},
+        {n:'21',t:'Numerics for ODEs & PDEs',u:'part-e-numerics/21-numerics-odes-pdes',d:'stability and stiffness; samplers are ODE solvers'},
+      ]},
+      {name:'F · Optimization · Graphs',chs:[
+        {n:'22',t:'Optimization · Linear Programming',u:'part-f-optimization-graphs/22-optimization-linear-programming',d:'steepest descent zig-zags; LP optima sit at vertices'},
+        {n:'23',t:'Graphs · Combinatorial Optimization',u:'part-f-optimization-graphs/23-graphs-combinatorial-optimization',d:'Dijkstra, spanning trees, max-flow, Bellman'},
+      ]},
+      {name:'G · Probability · Statistics',chs:[
+        {n:'24',t:'Data Analysis · Probability',u:'part-g-probability-statistics/24-data-analysis-probability',d:'Bayes, distributions, the CLT, initialisation'},
+        {n:'25',t:'Mathematical Statistics',u:'part-g-probability-statistics/25-mathematical-statistics',d:'estimation, tests, regression; benchmark error bars'},
+      ]},
+      {name:'H · Math for AI',chs:[
+        {n:'26',t:'Matrix Calculus & Autodiff',u:'part-h-math-for-ai/26-matrix-calculus-autodiff',d:'Jacobians; backprop is the chain rule on a graph'},
+        {n:'27',t:'Optimization for ML',u:'part-h-math-for-ai/27-optimization-for-ml',d:'SGD → Adam, KKT, schedules'},
+        {n:'28',t:'Information Theory',u:'part-h-math-for-ai/28-information-theory',d:'entropy, KL, perplexity; prediction is compression'},
+        {n:'29',t:'Bayesian Inference & Monte Carlo',u:'part-h-math-for-ai/29-bayesian-inference-sampling',d:'priors as regularisers, MCMC, variational inference'},
+        {n:'30',t:'SVD, PCA, Embeddings & LoRA',u:'part-h-math-for-ai/30-low-rank-svd-pca',d:'rotate, stretch, rotate; keep the biggest stretches'},
+        {n:'31',t:'Neural Networks & Transformers',u:'part-h-math-for-ai/31-neural-networks-transformers',d:'attention, √d scaling, RoPE, scaling laws'},
+        {n:'32',t:'Number Formats & Quantization',u:'part-h-math-for-ai/32-number-formats-quantization',d:'FP8/FP4/INT4, scales, outliers, GPTQ/AWQ'},
+        {n:'33',t:'Compression & Efficient Inference',u:'part-h-math-for-ai/33-efficient-inference',d:'roofline, KV cache, speculative decoding'},
+        {n:'34',t:'Stochastic Processes & Diffusion',u:'part-h-math-for-ai/34-stochastic-processes-diffusion',d:'Brownian motion, Itô; diffusion reverses heat'},
+        {n:'35',t:'Reinforcement Learning',u:'part-h-math-for-ai/35-reinforcement-learning',d:'Bellman, policy gradients, RLHF/DPO/GRPO'},
+        {n:'36',t:'Agentic Workflows',u:'part-h-math-for-ai/36-agentic-workflows',d:'reliability as pⁿ, voting, verify-and-retry'},
+      ]},
+      {name:'Appendix',chs:[
+        {n:'A3',t:'Formula Sheet',u:'appendix/A3-auxiliary-formulas',d:'special functions, series, ∇ in curvilinear coordinates'},
+      ]},
+    ]
+  },
+
   /* ── in progress: README stub only, no published site ── */
-  { id:'quantization',       label:'Quantization',        status:'wip', blurb:'PTQ, QAT and the full quantization landscape' },
-  { id:'model-optimization', label:'Model Optimization',  status:'wip', blurb:'Quantization, sparsity, pruning, NAS, distillation' },
   { id:'training',           label:'Training',            status:'wip', blurb:'Training pipelines, recipes and scaling' },
-  { id:'machine-learning',   label:'Machine Learning',    status:'wip', blurb:'Classical ML foundations before the deep end' },
   { id:'huggingface',        label:'HuggingFace',         status:'wip', blurb:'The Hub, Transformers, Datasets and the HF toolchain' },
   { id:'jax-essentials',     label:'JAX Essentials',      status:'wip', blurb:'JAX, XLA and functional numerical computing' },
   { id:'networking',         label:'Networking',          status:'wip', blurb:'Static IPs, multi-GPU fabrics, DGX Spark QSFP setup' },
+];
+
+/* ── apps: things to use rather than read. `stage: 'dev'` renders an inert
+   "in development" card; give an app a `url` once it ships. ── */
+const apps = [
+  { id:'stock-notes', label:'Stock Notes', stage:'dev',
+    blurb:'A personal stock tracker that runs locally — your watchlist, your notes, your layout' },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -1905,6 +2233,27 @@ wip.forEach(r => {
   body.appendChild(el('p', 'card-desc', r.blurb));
   card.appendChild(body);
   gridWip.appendChild(card);
+});
+
+/* ── app cards ── */
+const gridApps = document.getElementById('grid-apps');
+const SPARK = '<svg class="app-spark" viewBox="0 0 112 40" aria-hidden="true">' +
+  '<path class="area" d="M2 31 L18 27 L32 30 L46 20 L60 23 L74 13 L88 17 L104 7 L104 38 L2 38 Z"/>' +
+  '<path class="line" d="M2 31 L18 27 L32 30 L46 20 L60 23 L74 13 L88 17 L104 7"/>' +
+  '<circle class="dot" cx="104" cy="7" r="3"/></svg>';
+
+apps.forEach(a => {
+  const card = el('article', 'card-app');
+  card.id = 'app-' + a.id;
+  const body = el('div', 'card-body');
+  body.appendChild(el('h3', 'card-title', a.label));
+  body.appendChild(el('p', 'card-desc', a.blurb));
+  card.appendChild(body);
+  const foot = el('div', 'app-foot');
+  foot.appendChild(el('span', 'app-soon', a.stage === 'dev' ? 'Coming soon' : ''));
+  foot.insertAdjacentHTML('beforeend', SPARK);
+  card.appendChild(foot);
+  gridApps.appendChild(card);
 });
 
 /* ═══════════════════════════════════════════════════════════════════════
