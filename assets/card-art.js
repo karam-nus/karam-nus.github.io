@@ -706,6 +706,15 @@ void main(){
     return [MOTIFS[Math.floor(seedOf(id) * MOTIFS.length)]].concat(pal);
   }
 
+  /* The appearance panel can switch the art off (data-cards="basic" on
+     <html>) and blur it (--art-blur-px, --art-zoom, read from CSS). */
+  const artOn = () => document.documentElement.dataset.cards !== 'basic';
+  const blurNow = () => {
+    const cs = getComputedStyle(document.documentElement);
+    return { px: parseFloat(cs.getPropertyValue('--art-blur-px')) || 0,
+             zoom: parseFloat(cs.getPropertyValue('--art-zoom')) || 1 };
+  };
+
   /* ───────────────────────────────────────────────────────── entries ── */
 
   const entries = [];
@@ -771,7 +780,7 @@ void main(){
     if (e.live) { e.live.width = e.w; e.live.height = e.h; }
     if (!draw(e, 0, 0, e.ctx)) return;
     e.baked = true;
-    e.card.classList.add('has-art');
+    if (artOn()) e.card.classList.add('has-art');
     ink(e);
   }
 
@@ -793,8 +802,29 @@ void main(){
 
   /* ───────────────────────────────────────────────────────── ink ── */
 
+  /* The poster as it appears on screen: blurred and zoomed by the same
+     amounts as the CSS. Browsers without canvas filters get the sharp
+     poster, which is the stricter test anyway. */
+  let shownCanvas = null;
+  function shown(e) {
+    const b = blurNow();
+    if (!b.px && b.zoom === 1) return e.ctx;
+    shownCanvas = shownCanvas || document.createElement('canvas');
+    if (shownCanvas.width !== e.w || shownCanvas.height !== e.h) { shownCanvas.width = e.w; shownCanvas.height = e.h; }
+    const c = shownCanvas.getContext('2d', { willReadFrequently: true });
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.filter = 'none';
+    c.clearRect(0, 0, e.w, e.h);
+    c.setTransform(b.zoom, 0, 0, b.zoom, e.w * (1 - b.zoom) / 2, e.h * (1 - b.zoom) / 2);
+    if ('filter' in c && b.px) c.filter = 'blur(' + (b.px * e.dpr).toFixed(1) + 'px)';
+    c.drawImage(e.poster, 0, 0);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.filter = 'none';
+    return c;
+  }
+
   /* Pixels behind a DOM box, as [r,g,b] samples (about 500 per box). */
-  function sampleBox(e, el, pad) {
+  function sampleBox(e, src, el, pad) {
     if (!el) return null;
     const cr = e.card.getBoundingClientRect(), r = el.getBoundingClientRect();
     if (!r.width || !r.height) return null;
@@ -804,7 +834,7 @@ void main(){
     const w = Math.min(e.w - x, Math.ceil((r.width + pad * 2) * s));
     const h = Math.min(e.h - y, Math.ceil((r.height + pad * 2) * s));
     if (w < 1 || h < 1) return null;
-    const data = e.ctx.getImageData(x, y, w, h).data;
+    const data = src.getImageData(x, y, w, h).data;
     const step = Math.max(1, Math.floor(Math.sqrt(w * h / 500)));
     const out = [];
     for (let yy = 0; yy < h; yy += step) for (let xx = 0; xx < w; xx += step) {
@@ -840,16 +870,17 @@ void main(){
   function ink(e) {
     if (!e.baked) return;
     const q = s => e.card.querySelector(s);
-    const title = sampleBox(e, q('.card-title'), 2);
-    const desc = sampleBox(e, q('.card-desc'), 2);
-    const sign = sampleBox(e, q('.card-sign'), 2);
-    const badge = sampleBox(e, q('.card-badge'), 2);
-    const arrow = sampleBox(e, q('.card-arrow'), -8);
+    const src = shown(e);
+    const title = sampleBox(e, src, q('.card-title'), 2);
+    const desc = sampleBox(e, src, q('.card-desc'), 2);
+    const sign = sampleBox(e, src, q('.card-sign'), 2);
+    const badge = sampleBox(e, src, q('.card-badge'), 2);
+    const arrow = sampleBox(e, src, q('.card-arrow'), -8);
     const top = solveZone(e, [[title, 3], [desc, 4.5], [sign, 3]]);
     const foot = solveZone(e, [[badge, 4.5], [arrow, 3]]);
     const st = e.card.style;
-    st.setProperty('--card-fg', css(top.ink));
-    st.setProperty('--card-fg-foot', css(foot.ink));
+    st.setProperty('--art-fg', css(top.ink));
+    st.setProperty('--art-fg-foot', css(foot.ink));
     /* the veil: one vertical gradient, solid behind each zone, clear between */
     const textEnd = Math.min(1, Math.max(title ? title.bottom : 0, desc ? desc.bottom : 0) + .04);
     const footStart = Math.max(0, Math.min(badge ? badge.top : 1, arrow ? arrow.top : 1) - .05);
@@ -878,7 +909,7 @@ void main(){
   }
 
   function play(e) {
-    if (!gl || !e.baked || e.playing || reduceMotion.matches) return;
+    if (!gl || !e.baked || e.playing || reduceMotion.matches || !artOn()) return;
     ensureLive(e);
     if (e.live.width !== e.w || e.live.height !== e.h) { e.live.width = e.w; e.live.height = e.h; }
     e.playing = true;
@@ -963,7 +994,9 @@ void main(){
     const near = new IntersectionObserver(list => {
       list.forEach(it => {
         const e = entries.find(x => x.card === it.target);
-        if (e && it.isIntersecting && !e.baked) enqueue(e);
+        if (!e) return;
+        e.near = it.isIntersecting;
+        if (e.near && !e.baked && artOn()) enqueue(e);
       });
     }, { rootMargin: '100% 0px 100% 0px' });
     entries.forEach(e => near.observe(e.card));
@@ -974,6 +1007,8 @@ void main(){
         const e = entries.find(x => x.card === it.target);
         if (!e || !e.baked) return;
         const w = e.card.clientWidth, h = e.card.clientHeight;
+        /* art switched off: just re-bake when it comes back */
+        if (!artOn()) { if (Math.abs(w - e.cssW) > 1 || Math.abs(h - e.cssH) > 1) e.baked = false; return; }
         if (Math.abs(w - e.cssW) > 1 || Math.abs(h - e.cssH) > 1) { stop(e); enqueue(e); }
       });
     });
@@ -990,6 +1025,21 @@ void main(){
     reduceMotion.addEventListener && reduceMotion.addEventListener('change', () => { if (reduceMotion.matches) stopAll(); });
   }
 
-  window.CardArt = { reink: () => entries.forEach(ink) };
+  /* Switching the art on bakes whatever is near the viewport (the rest
+     follows as it scrolls in); switching it off stops playback and hands
+     the cards back to their flat styles. */
+  function setMode(mode) {
+    if (mode === 'basic') {
+      stopAll();
+      entries.forEach(e => e.card.classList.remove('has-art', 'is-playing'));
+      return;
+    }
+    entries.forEach(e => {
+      if (e.baked) { e.card.classList.add('has-art'); ink(e); }
+      else if (e.near) enqueue(e);
+    });
+  }
+
+  window.CardArt = { reink: () => entries.forEach(ink), setMode };
   boot();
 }());
