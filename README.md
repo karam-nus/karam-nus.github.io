@@ -10,7 +10,7 @@
 
 AI Research Scientist · Model Optimization · **NUS Singapore** · [HuggingFace → karamjotsingh](https://huggingface.co/karamjotsingh)
 
-Karamjot Singh · GitHub: **divine-benevolence** (previously karam-nus on GitHub)
+Karamjot Singh · GitHub: **divine-benevolence** (previously karam-nus)
 
 <div align="center">
 
