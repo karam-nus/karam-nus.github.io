@@ -35,7 +35,7 @@
 
   const TAU = Math.PI * 2;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const GH = 'https://github.com/karam-nus/';
+  const GH = 'https://github.com/divine-benevolence/';
 
   /* ───────────────────────────────────────────────────────── model ── */
 

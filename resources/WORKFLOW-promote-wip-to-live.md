@@ -17,7 +17,7 @@ commit, push, done. Two scripts beside it draw things from that content and rare
 
 | Check | How |
 |---|---|
-| The Pages site is live | Open `https://karam-nus.github.io/<repo>/` — it must render, not 404 |
+| The Pages site is live | Open `https://divine-benevolence.github.io/<repo>/` — it must render, not 404 |
 | Chapters are reachable | Open two or three chapter URLs directly, e.g. `.../<repo>/03_something` |
 | GitHub Pages is enabled on the right branch | Repo → Settings → Pages → *Source* points at the branch/folder that holds the content |
 
@@ -41,8 +41,8 @@ const repos = [
     blurb:   'Pixels to predictions — CV tasks, …',      // one-liner under the title
     color:   'mint',                                     // palette token (see PALETTE below)
     status:  'live',                                     // 'live' | 'wip'  ← the switch
-    url:     'https://karam-nus.github.io/vision/',      // where the → arrow goes
-    base:    'https://karam-nus.github.io/vision/',      // prefix for every chapter link
+    url:     'https://divine-benevolence.github.io/vision/',      // where the → arrow goes
+    base:    'https://divine-benevolence.github.io/vision/',      // prefix for every chapter link
     groups: [
       { name:'Foundations', chs:[
         { n:'01', t:'Image Fundamentals', u:'01_image_fundamentals', d:'images as tensors' },
@@ -73,7 +73,7 @@ not yet written inside an otherwise-live repo.
 ### Step 1 — branch
 
 ```bash
-cd ~/work/personal/github/karam-nus.github.io
+cd ~/work/personal/github/divine-benevolence.github.io
 git switch main && git pull
 git switch -c promote-<repo>
 ```
@@ -112,8 +112,8 @@ the `groups` array:
   blurb:  'PTQ, QAT and the full quantization landscape',
   color:  'sand',                                           // ← see PALETTE
   status: 'live',                                           // ← was 'wip'
-  url:    'https://karam-nus.github.io/quantization/',
-  base:   'https://karam-nus.github.io/quantization/',
+  url:    'https://divine-benevolence.github.io/quantization/',
+  base:   'https://divine-benevolence.github.io/quantization/',
   groups: [
     { name:'Foundations', chs:[
       { n:'01', t:'Why Quantize', u:'01_why_quantize', d:'memory, bandwidth, latency' },
@@ -183,7 +183,7 @@ Walk this checklist:
 Fast link check from the terminal:
 
 ```bash
-grep -o "https://karam-nus.github.io/quantization/[a-z0-9_]*" index.html \
+grep -o "https://divine-benevolence.github.io/quantization/[a-z0-9_]*" index.html \
   | sort -u \
   | xargs -I{} sh -c 'printf "%s " {}; curl -s -o /dev/null -w "%{http_code}\n" {}'
 ```
@@ -205,7 +205,7 @@ git push -u origin promote-<repo>
 
 Open a PR, or merge to `main` directly if you're working solo. Pages redeploys via
 `.github/workflows/deploy-pages.yml`; give it a minute, then hard-reload
-`https://karam-nus.github.io/` and confirm the card is there.
+`https://divine-benevolence.github.io/` and confirm the card is there.
 
 ---
 
