@@ -2,6 +2,8 @@
 
 AI Research Scientist · Model Optimization & Inference Engineering · Singapore 🇸🇬
 
+<sub>Karamjot Singh · GitHub: **divine-benevolence** (previously karam-nus on GitHub)</sub>
+
 Some of my work knowledge is available at **[divine-benevolence.github.io](https://divine-benevolence.github.io/)** — 20 chaptered guides and 535 chapters on the models, hardware and engineering behind modern AI.
 
 ![Python](https://img.shields.io/badge/Python-111111?style=flat-square&logo=python&logoColor=white)
