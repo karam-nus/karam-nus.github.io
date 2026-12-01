@@ -1155,7 +1155,7 @@ html[data-accent]                      { --accent: var(--acc-l); }
 html[data-theme="sepia"][data-accent]  { --accent: var(--acc-s); }
 html[data-theme="dark"][data-accent]   { --accent: var(--acc-d); }
 
-/* ══ appearance: a sun button that opens a small settings panel ══
+/* ══ appearance: a palette button that opens a small settings panel ══
    Same shape as the reading preferences on the guide sites: a row per
    setting, a mono label on the left, a control on the right. Theme and
    blur are native same-name radios styled as segments, so arrow keys and
@@ -1175,7 +1175,6 @@ html[data-theme="dark"][data-accent]   { --accent: var(--acc-d); }
 }
 .prefs-btn:hover, .prefs-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-2); }
 .prefs-btn svg { width: 18px; height: 18px; display: block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.prefs-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
 
 .prefs {
   position: fixed;
@@ -1372,8 +1371,7 @@ html[data-theme="dark"] .swatches label { background: var(--acc-d); }
               aria-haspopup="dialog" aria-expanded="false" aria-controls="prefs">
         <span class="sr-only">Appearance: theme, accent, card art and blur</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>
-          <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
+             stroke-linecap="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/>
         </svg>
       </button>
       <div class="prefs" id="prefs" role="dialog" aria-label="Appearance" hidden>
@@ -3250,7 +3248,7 @@ requestAnimationFrame(() => {
 }());
 
 /* ═══════════════════════════════════════════════════════════════════════
-   APPEARANCE — the sun button's panel.
+   APPEARANCE — the palette button's panel.
      theme   light | sepia | dark   (key 'theme', shared with evolution.html)
      accent  ink | terracotta | indigo | teal | moss | plum | ochre | rose
              the hero line and section headings (shared with evolution.html)
