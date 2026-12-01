@@ -1013,6 +1013,62 @@ Ninety-nine ways to make a network smaller, faster and cheaper — formats to si
 ---
 
 <details>
+<summary><kbd>HARDWARE ENGINEERING</kbd> &nbsp;·&nbsp; 22 chapters &nbsp;<a href="https://divine-benevolence.github.io/hardware/">↗</a></summary>
+<br>
+
+Chip design for ML engineers — RTL, gate count, SRAM, bit-exactness, CoWoS and dataflow, decoded
+
+**Orientation**
+
+`01` [The Room: Who Builds a Chip](https://divine-benevolence.github.io/hardware/01_the_room) · who owns what in an ML-ASIC review, the milestones, a map of the jargon  
+`02` [The Abstraction Ladder](https://divine-benevolence.github.io/hardware/02_abstraction_ladder) · PyTorch to polygons in seven rungs, from FP32 to GDSII
+
+**Describing Hardware**
+
+`03` [Verilog & RTL for ML Engineers](https://divine-benevolence.github.io/hardware/03_verilog_and_rtl) · registers plus logic, a MAC simulated cycle by cycle  
+`04` [Clocks, Registers & Pipelines](https://divine-benevolence.github.io/hardware/04_clocks_registers_pipelines) · the critical path, setup and hold, pipelining, clock domains  
+`05` [Three Ways to Write RTL](https://divine-benevolence.github.io/hardware/05_hand_hls_generators) · manual design, C-to-RTL HLS, generators and compiler-generated RTL  
+`06` [FPGAs: Hardware You Can Rewire](https://divine-benevolence.github.io/hardware/06_fpgas) · LUTs, DSP slices, one MAC mapped two ways, the FPGA–ASIC gap
+
+**The Physical Budget**
+
+`07` [Gate Count & Area](https://divine-benevolence.github.io/hardware/07_gate_count_and_area) · gate equivalents measured with Yosys, multipliers grow with bits²  
+`08` [Memory on the Die](https://divine-benevolence.github.io/hardware/08_memory_on_the_die) · flip-flops vs SRAM, register files, ROM, OTP, eFuse, mm² per MiB  
+`09` [Anatomy of an ML Accelerator](https://divine-benevolence.github.io/hardware/09_accelerator_anatomy) · MAC arrays, dataflows, line buffers, post-processing  
+`10` [PPA & Die Economics](https://divine-benevolence.github.io/hardware/10_ppa_and_die_economics) · power, performance, area — and why 2× the die costs more than 2×
+
+**Bit-Exactness**
+
+`11` [Fixed-Point the Way Silicon Does It](https://divine-benevolence.github.io/hardware/11_fixed_point) · Q formats, rounding modes, saturation, gemmlowp requantization  
+`12` [The Four Models](https://divine-benevolence.github.io/hardware/12_the_four_models) · reference, QM, fixed-point kernel, RTL — compared bit for bit  
+`13` [Comparing Models & Random Tensors](https://divine-benevolence.github.io/hardware/13_comparing_models) · layer vs model level, RRMSE, uniform in, Gaussian out
+
+**Proving It Works**
+
+`14` [Simulators, Emulators & Prototypes](https://divine-benevolence.github.io/hardware/14_simulators_and_emulators) · event-driven, Verilator, SystemC, Palladium, HAPS  
+`15` [Verification for ML Accelerators](https://divine-benevolence.github.io/hardware/15_verification) · self-checking testbenches, cocotb, coverage, formal
+
+**From Die to System**
+
+`16` [SoC, SiP, Chiplets & CoWoS](https://divine-benevolence.github.io/hardware/16_soc_sip_cowos) · the AP, interposers, HBM4, UCIe, chiplet economics  
+`17` [Compiler Mode vs Non-Compiler Mode](https://divine-benevolence.github.io/hardware/17_compiler_modes) · tiling, command streams, register tables — who writes them
+
+**Architecture & Co-design**
+
+`18` [Beyond von Neumann: The Zoo](https://divine-benevolence.github.io/hardware/18_architecture_zoo) · systolic, spatial dataflow, CGRA, PIM, analog CIM, wafer-scale  
+`19` [Co-Design: Your Quantizer Is a Hardware Spec](https://divine-benevolence.github.io/hardware/19_codesign) · pricing every quantizer knob in gates, SRAM and cycles
+
+**Instruments**
+
+`P` [The Phrasebook](https://divine-benevolence.github.io/hardware/phrasebook) · 129 meeting terms, each with its nearest ML-world idea  
+`L` [The Bench](https://divine-benevolence.github.io/hardware/labs) · all sixteen interactive labs  
+`R` [Sources & Further Reading](https://divine-benevolence.github.io/hardware/sources) · every repository, book, paper and standard behind the guide
+
+</details>
+
+---
+
+<details>
 <summary><kbd>MACHINE LEARNING</kbd> &nbsp;·&nbsp; 14 chapters &nbsp;<a href="https://divine-benevolence.github.io/machine-learning/">↗</a></summary>
 <br>
 

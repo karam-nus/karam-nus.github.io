@@ -276,3 +276,23 @@ a README stub, `status: 'live'` with a full `groups` array if it shipped complet
 The Apps section sits below In Progress and is driven by its own small array, `apps`, next to
 `repos`. An app with `stage: 'dev'` renders as an inert dashed card marked "Coming soon". When one
 ships, give it a `url` and render it as a link; keep the README's `## Apps` list in step.
+
+---
+
+## NEW banner (optional, self-expiring)
+
+To flag a freshly promoted guide, add `newUntil:'YYYY-MM-DD'` to its object in `repos[]`. Until local
+midnight of that date the card wears a **NEW** tab hanging over its top edge (and its toggle's screen-reader
+label adds "(new guide)"). After the date the banner disappears by itself on the next page load — there is
+nothing to edit or redeploy; delete the `newUntil` field whenever convenient. A missing or malformed date
+means no banner. The tab uses solid text-on-background colours with a page-coloured ring, so it keeps
+contrast over any card art in every theme.
+
+## Adding a card-art motif
+
+`assets/card-art.js` has one fragment shader with a numbered motif per guide (`MOTIFS` array, the
+`u_motif` chain in `main()`, and a `GALLERY` entry `[motif, c0…c4]`). A guide that has no entry of its own
+borrows a motif by hash — fine for a stub, but a shipped guide deserves its own piece. Hardware Engineering's
+`floorplan` (a die on blueprint paper) is the most recent addition and a compact template: one function
+`m_<name>(vec2 p, vec2 uv, float t)`, a comment naming what each of the five colours does, and a branch in
+`main()`.

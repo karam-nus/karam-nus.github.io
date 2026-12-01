@@ -495,6 +495,41 @@ html[data-theme="dark"] .card.is-open { box-shadow: inset 0 0 0 2px rgba(255,255
   opacity: .58;
 }
 
+/* NEW banner — a tab that hangs over the card's top edge while the guide is new
+   (index.html: isNew / newUntil). Solid text-on-background colours, ringed in the
+   page background, so it holds AA over any card art in every theme. */
+.card-new {
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  z-index: 3;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.card-new::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F0543C;   /* fixed coral: --accent defaults to the text colour and would vanish */
+  animation: card-new-pulse 2.2s ease-in-out infinite;
+}
+@keyframes card-new-pulse { 50% { opacity: .35; transform: scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .card-new::before { animation: none; } }
+
 .card-body { position: relative; z-index: 0; pointer-events: none; }
 /* Titles and descriptions reserve a fixed number of lines so every card is
    the same height. Without this, rows size to their own tallest card and the
@@ -1461,6 +1496,9 @@ html[data-theme="dark"] .swatches label { background: var(--acc-d); }
               desktop row sit close on the wheel; `ink` is used once, as the
               single near-black anchor in the first row.
      status — 'live' | 'wip'
+     newUntil — optional 'YYYY-MM-DD'. Until that date (local midnight) the card
+              wears a NEW banner; after it the banner disappears by itself —
+              no edit or deploy is needed to retire it.
    `u: null` means the chapter is planned but not written; it renders dim
    and non-clickable inside the expanded index.
    The scope badge is NOT stored — it is counted from groups/pillGroups at
@@ -1986,7 +2024,7 @@ const repos = [
   },
 
   {
-    id:'object-detection', label:'Object Detection', color:'pink', status:'live',
+    id:'object-detection', label:'Object Detection', color:'pink', status:'live', newUntil:'2027-01-01',
     blurb:'IoU to YOLO26 — assignment, losses, DETRs, open-vocabulary, edge deployment',
     url:'https://divine-benevolence.github.io/object-detection/',
     base:'https://divine-benevolence.github.io/object-detection/',
@@ -2076,7 +2114,7 @@ const repos = [
     ]
   },
   {
-    id:'vectorization', label:'Vectorization', color:'periwinkle', status:'live',
+    id:'vectorization', label:'Vectorization', color:'periwinkle', status:'live', newUntil:'2027-01-01',
     blurb:'One lane to ten thousand — SIMD, batching, vmap, GPUs and matrix engines',
     url:'https://divine-benevolence.github.io/vectorization/',
     base:'https://divine-benevolence.github.io/vectorization/',
@@ -2134,7 +2172,7 @@ const repos = [
     ]
   },
   {
-    id:'programming', label:'Programming', color:'sand', status:'live',
+    id:'programming', label:'Programming', color:'sand', status:'live', newUntil:'2027-01-01',
     blurb:'Bytecode to dynamic programming — Python internals, metaprogramming, algorithms',
     url:'https://divine-benevolence.github.io/programming/',
     base:'https://divine-benevolence.github.io/programming/',
@@ -2188,7 +2226,7 @@ const repos = [
   },
 
   {
-    id:'quantization', label:'Quantization', color:'mint', status:'live',
+    id:'quantization', label:'Quantization', color:'mint', status:'live', newUntil:'2027-01-01',
     blurb:'The affine map to the accelerator — PTQ, QAT, GPTQ, AWQ, FP4, GGUF and kernels',
     url:'https://divine-benevolence.github.io/quantization/',
     base:'https://divine-benevolence.github.io/quantization/',
@@ -2269,7 +2307,7 @@ const repos = [
     ]
   },
   {
-    id:'model-optimization', label:'Model Optimization', color:'salmon', status:'live',
+    id:'model-optimization', label:'Model Optimization', color:'salmon', status:'live', newUntil:'2027-01-01',
     blurb:'Ninety-nine ways to make a network smaller, faster and cheaper — formats to silicon',
     url:'https://divine-benevolence.github.io/model-optimization/',
     base:'https://divine-benevolence.github.io/model-optimization/',
@@ -2319,7 +2357,53 @@ const repos = [
     ]
   },
   {
-    id:'machine-learning', label:'Machine Learning', color:'butter', status:'live',
+    id:'hardware', label:'Hardware Engineering', color:'sky', status:'live', newUntil:'2027-01-01',
+    blurb:'Chip design for ML engineers — RTL, gate count, SRAM, bit-exactness, CoWoS and dataflow, decoded',
+    url:'https://divine-benevolence.github.io/hardware/',
+    base:'https://divine-benevolence.github.io/hardware/',
+    groups:[
+      {name:'Orientation',chs:[
+        {n:'01',t:'The Room: Who Builds a Chip',u:'01_the_room',d:'who owns what in an ML-ASIC review, the milestones, a map of the jargon'},
+        {n:'02',t:'The Abstraction Ladder',u:'02_abstraction_ladder',d:'PyTorch to polygons in seven rungs, from FP32 to GDSII'},
+      ]},
+      {name:'Describing Hardware',chs:[
+        {n:'03',t:'Verilog & RTL for ML Engineers',u:'03_verilog_and_rtl',d:'registers plus logic, a MAC simulated cycle by cycle'},
+        {n:'04',t:'Clocks, Registers & Pipelines',u:'04_clocks_registers_pipelines',d:'the critical path, setup and hold, pipelining, clock domains'},
+        {n:'05',t:'Three Ways to Write RTL',u:'05_hand_hls_generators',d:'manual design, C-to-RTL HLS, generators and compiler-generated RTL'},
+        {n:'06',t:'FPGAs: Hardware You Can Rewire',u:'06_fpgas',d:'LUTs, DSP slices, one MAC mapped two ways, the FPGA–ASIC gap'},
+      ]},
+      {name:'The Physical Budget',chs:[
+        {n:'07',t:'Gate Count & Area',u:'07_gate_count_and_area',d:'gate equivalents measured with Yosys, multipliers grow with bits²'},
+        {n:'08',t:'Memory on the Die',u:'08_memory_on_the_die',d:'flip-flops vs SRAM, register files, ROM, OTP, eFuse, mm² per MiB'},
+        {n:'09',t:'Anatomy of an ML Accelerator',u:'09_accelerator_anatomy',d:'MAC arrays, dataflows, line buffers, post-processing'},
+        {n:'10',t:'PPA & Die Economics',u:'10_ppa_and_die_economics',d:'power, performance, area — and why 2× the die costs more than 2×'},
+      ]},
+      {name:'Bit-Exactness',chs:[
+        {n:'11',t:'Fixed-Point the Way Silicon Does It',u:'11_fixed_point',d:'Q formats, rounding modes, saturation, gemmlowp requantization'},
+        {n:'12',t:'The Four Models',u:'12_the_four_models',d:'reference, QM, fixed-point kernel, RTL — compared bit for bit'},
+        {n:'13',t:'Comparing Models & Random Tensors',u:'13_comparing_models',d:'layer vs model level, RRMSE, uniform in, Gaussian out'},
+      ]},
+      {name:'Proving It Works',chs:[
+        {n:'14',t:'Simulators, Emulators & Prototypes',u:'14_simulators_and_emulators',d:'event-driven, Verilator, SystemC, Palladium, HAPS'},
+        {n:'15',t:'Verification for ML Accelerators',u:'15_verification',d:'self-checking testbenches, cocotb, coverage, formal'},
+      ]},
+      {name:'From Die to System',chs:[
+        {n:'16',t:'SoC, SiP, Chiplets & CoWoS',u:'16_soc_sip_cowos',d:'the AP, interposers, HBM4, UCIe, chiplet economics'},
+        {n:'17',t:'Compiler Mode vs Non-Compiler Mode',u:'17_compiler_modes',d:'tiling, command streams, register tables — who writes them'},
+      ]},
+      {name:'Architecture & Co-design',chs:[
+        {n:'18',t:'Beyond von Neumann: The Zoo',u:'18_architecture_zoo',d:'systolic, spatial dataflow, CGRA, PIM, analog CIM, wafer-scale'},
+        {n:'19',t:'Co-Design: Your Quantizer Is a Hardware Spec',u:'19_codesign',d:'pricing every quantizer knob in gates, SRAM and cycles'},
+      ]},
+      {name:'Instruments',chs:[
+        {n:'P',t:'The Phrasebook',u:'phrasebook',d:'129 meeting terms, each with its nearest ML-world idea'},
+        {n:'L',t:'The Bench',u:'labs',d:'all sixteen interactive labs'},
+        {n:'R',t:'Sources & Further Reading',u:'sources',d:'every repository, book, paper and standard behind the guide'},
+      ]},
+    ]
+  },
+  {
+    id:'machine-learning', label:'Machine Learning', color:'butter', status:'live', newUntil:'2027-01-01',
     blurb:'Statistical learning, ISLP-style — regression and resampling to trees, SVMs and deep nets',
     url:'https://divine-benevolence.github.io/machine-learning/',
     base:'https://divine-benevolence.github.io/machine-learning/',
@@ -2349,7 +2433,7 @@ const repos = [
     ]
   },
   {
-    id:'math', label:'Mathematics', color:'teal', status:'live',
+    id:'math', label:'Mathematics', color:'teal', status:'live', newUntil:'2027-01-01',
     blurb:'Kreyszig in one-page chapters — and the math behind modern AI',
     url:'https://divine-benevolence.github.io/math/',
     base:'https://divine-benevolence.github.io/math/chapters/',
@@ -2505,6 +2589,14 @@ const stops = {
   'mo-ptq':      { repo:'model-optimization', groups:['Post-Training Quantization','Training-Aware Compression'], name:'PTQ & training-aware', can:'pick PTQ, QAT, distillation or QLoRA for a given budget' },
   'mo-sparse':   { repo:'model-optimization', groups:['Sparsity & Pruning','Architecture'], name:'Sparsity & architecture', can:'prune, factorize and re-parameterize a network' },
   'mo-comp':     { repo:'model-optimization', groups:['Compilers & Hardware','Practice','Instruments'], name:'Compilers & stacking', can:'stack techniques and lower a graph onto an NPU' },
+  /* hardware engineering */
+  'hw-room':     { repo:'hardware', groups:['Orientation'], name:'Who builds a chip', can:'say who owns what in an ML-ASIC review and place any jargon on the abstraction ladder' },
+  'hw-rtl':      { repo:'hardware', groups:['Describing Hardware'], name:'RTL, clocks & FPGAs', can:'read Verilog, reason about clocks and pipelines, and choose between hand RTL, HLS and generators' },
+  'hw-budget':   { repo:'hardware', groups:['The Physical Budget'], name:'Gates, SRAM & PPA', can:'size a MAC array in gates and mm², weigh SRAM against compute, and cost a die' },
+  'hw-exact':    { repo:'hardware', groups:['Bit-Exactness'], name:'Bit-exactness', can:'specify fixed-point rounding and requantization and compare four models bit for bit' },
+  'hw-verify':   { repo:'hardware', groups:['Proving It Works'], name:'Simulate & verify', can:'choose a simulator, emulator or prototype and write a self-checking test with coverage' },
+  'hw-system':   { repo:'hardware', groups:['From Die to System'], name:'SoC, CoWoS & compilers', can:'explain SoC vs SiP vs chiplets, what CoWoS limits, and compiler mode vs non-compiler mode' },
+  'hw-arch':     { repo:'hardware', groups:['Architecture & Co-design','Instruments'], name:'Architectures & co-design', can:'place von Neumann, systolic and dataflow designs on one map and price a quantizer choice in silicon' },
   /* language modelling */
   'lm-found':    { repo:'lm', groups:['Foundations'], name:'Transformer foundations', can:'follow text through tokens, embeddings and attention to the next token' },
   'lm-arch':     { repo:'lm', groups:['Architectures'], name:'LLM architectures', can:'compare GQA and MLA, decoder families, encoders and multimodal models' },
@@ -2560,9 +2652,9 @@ const tracks = [
   { id:'train', name:'Model Training', goal:'Build and train language models', color:'#A08CFF',
     stops:['math-la','math-ai','pt-found','pt-arch','lm-found','lm-arch','models-fam','lm-train','evals-bench','pt-perf','lm-hw','pt-scale','lm-scale','lm-reason','wip-hf','wip-training','wip-jax'] },
   { id:'inf',   name:'Inference Engineering', goal:'Make models fast and cheap to run', color:'#FF8B3D',
-    stops:['lm-found','lm-inf','lm-prec','chips-dt','q-found','met-tensor','mo-found','q-methods','q-llm','mo-ptq','mo-sparse','inf-run','inf-serve','nv-stack','q-kern','mo-comp','lm-eco'] },
+    stops:['lm-found','lm-inf','lm-prec','chips-dt','q-found','met-tensor','hw-exact','mo-found','q-methods','q-llm','mo-ptq','mo-sparse','inf-run','inf-serve','nv-stack','q-kern','mo-comp','hw-system','lm-eco'] },
   { id:'hw',    name:'Hardware & Systems', goal:'Know the machine under the model', color:'#7CE27B',
-    stops:['chips-found','chips-mem','vec-mental','vec-legal','chips-zoo','nv-found','vec-tools','vec-accel','chips-dt','lm-hw','nv-scale','chips-usage','vec-prac','chips-ind','wip-net'] },
+    stops:['chips-found','chips-mem','vec-mental','vec-legal','chips-zoo','hw-room','hw-rtl','hw-budget','nv-found','vec-tools','vec-accel','chips-dt','hw-exact','lm-hw','nv-scale','chips-usage','vec-prac','hw-arch','chips-ind','hw-verify','hw-system','wip-net'] },
   { id:'ai',    name:'AI Engineering', goal:'Build products and agents on LLMs', color:'#5AB1FF',
     stops:['prog-exec','lm-found','ag-found','ag-core','evals-bench','lm-reason','dp-agentic','ag-scale','met-rank','ag-prod'] },
 ];
@@ -2627,6 +2719,15 @@ const chapterCount = r =>
 
 const scopeOf = r => chapterCount(r) + (r.pillGroups ? ' metrics' : ' chapters');
 
+/* A guide wears the NEW banner until its `newUntil` date (YYYY-MM-DD, local midnight)
+   passes. Nothing is stored: the check runs on every page load, so the banner retires
+   itself. A missing or malformed date means no banner. */
+const isNew = r => {
+  if (!r.newUntil) return false;
+  const end = new Date(r.newUntil + 'T00:00:00');
+  return !isNaN(end) && new Date() < end;
+};
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -2650,7 +2751,7 @@ live.forEach(r => {
   toggle.id = 'toggle-' + r.id;
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', 'panel-' + r.id);
-  toggle.appendChild(el('span', 'sr-only', 'Show the chapter index for ' + r.label));
+  toggle.appendChild(el('span', 'sr-only', 'Show the chapter index for ' + r.label + (isNew(r) ? ' (new guide)' : '')));
   card.appendChild(toggle);
 
   const sign = el('span', 'card-sign', '+');
@@ -2674,6 +2775,13 @@ live.forEach(r => {
   arrow.addEventListener('click', e => e.stopPropagation());
   foot.appendChild(arrow);
   card.appendChild(foot);
+
+  if (isNew(r)) {
+    card.classList.add('is-new');
+    const flag = el('span', 'card-new', 'New');
+    flag.setAttribute('aria-hidden', 'true');   // the toggle's label already says "new guide"
+    card.appendChild(flag);
+  }
 
   toggle.addEventListener('click', () => toggleRepo(r.id));
   gridLive.appendChild(card);

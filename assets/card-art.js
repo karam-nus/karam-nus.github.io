@@ -2,9 +2,10 @@
    CARD ART — generative artwork for the Knowledge Base cards.
 
    Every live card gets its own piece, drawn by one fragment shader that
-   knows twenty motifs. Each motif is a picture of its guide's subject:
+   knows twenty-one motifs. Each motif is a picture of its guide's subject:
    attention as warped silk, Vision as an iris, Chips as an iridescent
-   wafer, Quantization as a smooth field crushed into steps, and so on.
+   wafer, Quantization as a smooth field crushed into steps, Hardware as a die
+   floorplan on blueprint paper, and so on.
 
    How it runs
      · One WebGL context, never attached to the page. Each card is rendered
@@ -38,7 +39,7 @@
 
   const MOTIFS = ['silk', 'lens', 'chrome', 'trails', 'orbits', 'wafer', 'contour', 'stained',
                   'lattice', 'slabs', 'code', 'roc', 'dial', 'boxes', 'lanes', 'spiral',
-                  'steps', 'halftone', 'terrain', 'stream'];
+                  'steps', 'halftone', 'terrain', 'stream', 'floorplan'];
 
   /* id → [motif, c0, c1, c2, c3, c4] */
   const GALLERY = {
@@ -60,6 +61,7 @@
     'programming':        ['spiral',   '#140E06', '#3B2A10', '#B8862E', '#FFCF73', '#FFF4DC'],
     'quantization':       ['steps',    '#03201A', '#0B4A3B', '#1E8F6C', '#62D6A8', '#D9FFF0'],
     'model-optimization': ['halftone', '#FFE5DD', '#F7A08E', '#E2533F', '#6E1E17', '#FFF6F2'],
+    'hardware':           ['floorplan', '#06182E', '#0E3563', '#4C9AF0', '#CFE6FF', '#FFB27A'],
     'machine-learning':   ['terrain',  '#F6E39A', '#E8C24A', '#A27A12', '#3D2A05', '#FFF9E3'],
     'math':               ['stream',   '#BFEDE6', '#0F6F72', '#1E9C9A', '#7FE0D3', '#F1FFFC'],
   };
@@ -604,6 +606,63 @@ vec3 m_stream(vec2 p, vec2 uv, float t){
   return mix(col, u_c1, stroke(r2 - R2, 2.)*.6);
 }
 
+/* ── 20 floorplan · Hardware Engineering ── a die floorplan on blueprint paper
+   c0 paper deep · c1 paper lift · c2 grid & wires · c3 block lines · c4 signal */
+vec3 m_floorplan(vec2 p, vec2 uv, float t){
+  vec3 col = mix(u_c0, u_c1, sat(uv.x*.55 + (1. - uv.y)*.3)*.6);
+  /* drafting grid: fine every 1/18, bold every 1/3.6 */
+  float fine = max(isoLine(p.x*18., 1.), isoLine(p.y*18., 1.));
+  float bold = max(isoLine(p.x*3.6, 1.4), isoLine(p.y*3.6, 1.4));
+  col = mix(col, u_c2, (fine*.10 + bold*.17)*mix(.55, 1., zone));
+  /* the die, low and to the right so the text corner stays quiet */
+  vec2 dc = vec2(.15, -.14), db = vec2(.35, .27);
+  vec2 q = p - dc;
+  col = mix(col, u_c1, fill(sdBox(q, db, .012))*.7);
+  /* pins around the edge */
+  vec2 pq = abs(q) - db;
+  float px = fract(q.x*20.), py = fract(q.y*20.);
+  float pinT = step(0., pq.y)*step(pq.y, .03)*step(abs(q.x), db.x - .02)*step(.3, px)*step(px, .7);
+  float pinS = step(0., pq.x)*step(pq.x, .03)*step(abs(q.y), db.y - .02)*step(.3, py)*step(py, .7);
+  col = mix(col, u_c3, max(pinT, pinS)*.8);
+  /* a 4 x 3 floorplan: hatched memories, MAC-grid compute, plain logic */
+  vec2 cs = (db*2. - .05)/vec2(4., 3.);
+  for (int i = 0; i < 4; i++){
+    for (int j = 0; j < 3; j++){
+      vec2 id = vec2(float(i), float(j));
+      vec2 h = hash2(id + u_seed*17.);
+      vec2 cc = dc - db + .025 + cs*(id + .5);
+      vec2 hs = cs*.5 - .006 - .008*h;
+      vec2 r = p - cc;
+      float d = sdBox(r, hs, .005);
+      float kind = hash(id*3.7 + u_seed*5.);
+      float breathe = .5 + .5*sin(t*1.6 + h.x*6.3 + h.y*3.1);
+      vec3 base = mix(u_c1, u_c2, .22 + .25*breathe*step(.55, kind));
+      col = mix(col, base, fill(d + .004)*.9);
+      float region = step(d, -.012);
+      float hatch = isoLine((r.x + r.y)*55., 1.);
+      float macs = fill(sdBox(fract(r*34.) - .5, vec2(.30), .08));
+      col = mix(col, u_c3, hatch*region*step(kind, .3)*.35);
+      col = mix(col, u_c3, macs*region*step(.7, kind)*.55);
+      col = mix(col, u_c3, stroke(d, 1.4)*.9);
+    }
+  }
+  /* a bus across the die, with a signal travelling along it */
+  vec2 P0 = vec2(-.10, .02), P1 = vec2(.05, .02), P2 = vec2(.05, -.20), P3 = vec2(.30, -.20);
+  float w = min(sdSeg(p, P0, P1), min(sdSeg(p, P1, P2), sdSeg(p, P2, P3)));
+  col = mix(col, u_c2, stroke(w, 1.6)*.85);
+  float s = fract(t*.17)*.62;
+  vec2 dp = s < .15 ? mix(P0, P1, s/.15) : s < .37 ? mix(P1, P2, (s - .15)/.22) : mix(P2, P3, (s - .37)/.25);
+  col = screen(col, u_c4*exp(-dot(p - dp, p - dp)*1200.)*.9);
+  col = mix(col, u_c4, fill(length(p - dp) - .011));
+  /* an engineer's dimension line over the die */
+  float dy = dc.y + db.y + .075;
+  float dim = sdSeg(p, vec2(dc.x - db.x, dy), vec2(dc.x + db.x, dy));
+  float ticks = min(sdSeg(p, vec2(dc.x - db.x, dy - .02), vec2(dc.x - db.x, dy + .02)),
+                    sdSeg(p, vec2(dc.x + db.x, dy - .02), vec2(dc.x + db.x, dy + .02)));
+  col = mix(col, u_c3, stroke(min(dim, ticks), 1.1)*.45*mix(.4, 1., zone));
+  return col;
+}
+
 void main(){
   vec2 uv = v_uv;
   float a = u_res.x/u_res.y;
@@ -630,7 +689,8 @@ void main(){
   else if (u_motif == 16) col = m_steps(p, uv, t);
   else if (u_motif == 17) col = m_halftone(p, uv, t);
   else if (u_motif == 18) col = m_terrain(p, uv, t);
-  else                    col = m_stream(p, uv, t);
+  else if (u_motif == 19) col = m_stream(p, uv, t);
+  else                    col = m_floorplan(p, uv, t);
   /* a soft light that follows the pointer while the piece plays */
   vec2 md = vec2((uv.x - u_mouse.x)*a, uv.y - u_mouse.y);
   col = screen(col, u_c4*exp(-dot(md, md)*7.)*.18*u_hover);
