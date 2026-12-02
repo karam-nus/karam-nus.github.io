@@ -164,6 +164,7 @@ html[data-theme="dark"][data-accent]  { --accent: var(--acc-d); }
 @media (max-width: 760px) {
   .cmp { aspect-ratio: 4 / 5; }
   .topbar-links { gap: 14px; }
+  .topbar-right { width: 100%; justify-content: space-between; }  /* keep the palette at the right edge when the links wrap */
   .hero-sub { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

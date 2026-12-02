@@ -1300,6 +1300,10 @@ html[data-theme="dark"] .swatches label { background: var(--acc-d); }
                   padding-right: max(20px, env(safe-area-inset-right)); }
   .topbar-links { gap: 14px; }
   .topbar-links a { font-size: 13px; }
+  /* The link group wraps to its own line here; stretch it so the palette
+     button stays pinned to the right edge instead of trailing the links. */
+  .topbar-right { width: 100%; }
+  .topbar-right .prefs-btn { margin-left: auto; }   /* even if it wraps onto a third line at 320px */
   .hero-sub { font-size: 17px; }
   .section-gap { height: 56px; }
   .about { margin: 52px 0; }
