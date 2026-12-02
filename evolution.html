@@ -76,11 +76,10 @@ main, footer.wrap { position: relative; z-index: 1; }
 .topbar-links { display: flex; gap: 20px; flex-wrap: wrap; }
 .topbar-links a { font-size: 14px; color: var(--text-2); text-decoration: none; transition: color .18s var(--ease); white-space: nowrap; }
 .topbar-links a:hover { color: var(--text); }
-/* appearance: the same sun button and panel as the home page (theme only here) */
+/* appearance: the same palette button and panel as the home page (theme only here) */
 .prefs-btn { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--rule); border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; transition: background .2s var(--ease), border-color .2s var(--ease); }
 .prefs-btn:hover, .prefs-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-2); }
 .prefs-btn svg { width: 18px; height: 18px; display: block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.prefs-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
 .prefs { position: fixed; z-index: 60; width: min(340px, calc(100vw - 32px)); padding: 14px 16px 10px; background: var(--bg); border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 18px 50px -18px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.06); font-size: 13px; color: var(--text-2); }
 .prefs[hidden] { display: none; }
 .pf-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
@@ -191,7 +190,7 @@ html[data-theme="dark"][data-accent]  { --accent: var(--acc-d); }
       </nav>
       <button class="prefs-btn" id="prefs-open" type="button" title="Appearance" aria-haspopup="dialog" aria-expanded="false" aria-controls="prefs">
         <span class="sr-only">Appearance: theme</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>
       </button>
       <div class="prefs" id="prefs" role="dialog" aria-label="Appearance" hidden>
         <div class="pf-row">
@@ -353,7 +352,7 @@ document.getElementById('sites').append(...SITES.map(renderSite));
     if (i.value === stored) i.checked = true;
     i.addEventListener('change', () => { apply(i.value); try { localStorage.setItem('theme', i.value); } catch (e) { /* no-op */ } });
   });
-  /* the panel under the sun button */
+  /* the panel under the palette button */
   const btn = document.getElementById('prefs-open'), box = document.getElementById('prefs');
   const place = () => {
     const r = btn.getBoundingClientRect();

@@ -1155,7 +1155,7 @@ html[data-accent]                      { --accent: var(--acc-l); }
 html[data-theme="sepia"][data-accent]  { --accent: var(--acc-s); }
 html[data-theme="dark"][data-accent]   { --accent: var(--acc-d); }
 
-/* ══ appearance: a sun button that opens a small settings panel ══
+/* ══ appearance: a palette button that opens a small settings panel ══
    Same shape as the reading preferences on the guide sites: a row per
    setting, a mono label on the left, a control on the right. Theme and
    blur are native same-name radios styled as segments, so arrow keys and
@@ -1175,7 +1175,6 @@ html[data-theme="dark"][data-accent]   { --accent: var(--acc-d); }
 }
 .prefs-btn:hover, .prefs-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-2); }
 .prefs-btn svg { width: 18px; height: 18px; display: block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.prefs-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
 
 .prefs {
   position: fixed;
@@ -1372,8 +1371,7 @@ html[data-theme="dark"] .swatches label { background: var(--acc-d); }
               aria-haspopup="dialog" aria-expanded="false" aria-controls="prefs">
         <span class="sr-only">Appearance: theme, accent, card art and blur</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>
-          <path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
+             stroke-linecap="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/>
         </svg>
       </button>
       <div class="prefs" id="prefs" role="dialog" aria-label="Appearance" hidden>
@@ -1485,7 +1483,9 @@ html[data-theme="dark"] .swatches label { background: var(--acc-d); }
      blurb  — the card's one-liner
      color  — palette token. Hues are spread so no two neighbours in a
               desktop row sit close on the wheel; `ink` is used once, as the
-              single near-black anchor in the first row.
+              single near-black anchor, in the second row.
+              Order: the three newest guides lead the grid (Language Modelling
+              is 4th); the fourth NEW guide, Machine Learning, keeps its place.
      status — 'live' | 'wip'
      newUntil — optional 'YYYY-MM-DD'. Until that date (local midnight) the card
               wears a NEW banner; after it the banner disappears by itself —
@@ -1497,6 +1497,183 @@ html[data-theme="dark"] .swatches label { background: var(--acc-d); }
    ═══════════════════════════════════════════════════════════════════════ */
 
 const repos = [
+  {
+    id:'quantization', label:'Quantization', color:'mint', status:'live', newUntil:'2027-01-01',
+    blurb:'The affine map to the accelerator — PTQ, QAT, GPTQ, AWQ, FP4, GGUF and kernels',
+    url:'https://divine-benevolence.github.io/quantization/',
+    base:'https://divine-benevolence.github.io/quantization/',
+    groups:[
+      {name:'Orientation',chs:[
+        {n:'00',t:'The Whole Field on One Page',u:'00_grand_overview',d:'the six independent axes of every quantization decision'},
+      ]},
+      {name:'Foundations',chs:[
+        {n:'01',t:'Hardware & the Q/DQ Contract',u:'01_hardware_and_the_qdq_contract',d:'what accelerators execute, when Q/DQ nodes are free, requantization'},
+        {n:'02',t:'Number Formats & Bit Layouts',u:'02_number_formats',d:'FP32 → FP4, INT8 → ternary, NF4, MXFP4, NVFP4'},
+        {n:'03',t:'The Quantization Formula, Derived',u:'03_the_quantization_formula',d:'affine vs symmetric, rounding vs clipping, SQNR, integer-only inference'},
+        {n:'04',t:'Granularity',u:'04_granularity',d:'per-tensor → channel → group → block → token, and what each costs'},
+        {n:'05',t:'Q/DQ in the Graph',u:'05_graph_representation',d:'fake vs real quant, ONNX QDQ, BN folding, residual scale sharing'},
+        {n:'06',t:'Calibration',u:'06_calibration',d:'min-max, percentile, KL, MSE, Hessian-weighted — and when each fails'},
+        {n:'07',t:'Choosing the Targets',u:'07_what_to_quantize',d:'weights, activations, KV cache, gradients — what each buys you'},
+      ]},
+      {name:'Methods & Regimes',chs:[
+        {n:'08',t:'Beyond PTQ vs QAT',u:'08_method_taxonomy',d:'the six axes people miss'},
+        {n:'09',t:'Dynamic vs Static',u:'09_dynamic_vs_static',d:'runtime ranges: cheap for LLM decode, costly for CNN latency'},
+        {n:'10',t:'Data-Free & Zero-Shot',u:'10_data_free_quantization',d:'cross-layer equalization, bias correction, ZeroQ, HQQ'},
+        {n:'11',t:'Layer-wise Reconstruction PTQ',u:'11_reconstruction_ptq',d:'AdaRound, BRECQ, QDrop, OBQ — learned rounding'},
+        {n:'12',t:'QAT Foundations',u:'12_qat_foundations',d:'STE and its bias, LSQ, PACT, BN handling, recipes that converge'},
+        {n:'13',t:'Quantization-Aware Distillation',u:'13_quantization_aware_distillation',d:'quantized student, full-precision teacher'},
+        {n:'14',t:'Mixed Precision & Bit Allocation',u:'14_mixed_precision_search',d:'sensitivity, HAWQ, HAQ, Pareto frontiers'},
+        {n:'15',t:'The Outlier Problem',u:'15_outliers',d:'why outliers exist and the four fixes: clip, isolate, equalize, rotate'},
+        {n:'16',t:'Non-Uniform & Codebook',u:'16_nonuniform_and_codebook',d:'k-means, VQ/PQ, AQLM, QuIP# lattices, NF4'},
+      ]},
+      {name:'CNNs & Vision',chs:[
+        {n:'17',t:'What Breaks in a ConvNet',u:'17_cnn_quantization_anatomy',d:'depthwise convs, SE blocks, residual requant, first/last layers'},
+        {n:'18',t:'CNN PTQ Recipes',u:'18_cnn_ptq_practice',d:'the canonical config and the escalation ladder'},
+        {n:'19',t:'CNN QAT Recipes',u:'19_cnn_qat_practice',d:'epoch budgets, observer/BN freezing, recovering MobileNetV3'},
+        {n:'20',t:'Detection & Dense Prediction',u:'20_detection_and_dense_prediction',d:'why detectors quantize worse than classifiers'},
+        {n:'21',t:'Quantizing Vision Transformers',u:'21_vision_transformers',d:'post-LayerNorm and post-Softmax distributions'},
+      ]},
+      {name:'LLM Quantization',chs:[
+        {n:'22',t:'Why LLMs Are Different',u:'22_why_llms_differ',d:'memory-bound decode and the roofline argument'},
+        {n:'23',t:'Weight-Only Baselines',u:'23_weight_only_baselines',d:'LLM.int8(), NF4, HQQ, Quanto, TorchAO'},
+        {n:'24',t:'GPTQ',u:'24_gptq',d:'OBS → OBC → GPTQ derived, act-order, group size, damping'},
+        {n:'25',t:'AWQ',u:'25_awq',d:'activation-aware salience and the scale search'},
+        {n:'26',t:'SmoothQuant',u:'26_smoothquant',d:'the α migration rule, folding into LayerNorm'},
+        {n:'27',t:'Rotation & Incoherence',u:'27_rotation_methods',d:'QuaRot, SpinQuant, FlatQuant, DuQuant'},
+        {n:'28',t:'W4A8 & Full-Stack Schemes',u:'28_w4a8_and_fullstack',d:'QServe, Atom, OmniQuant — cheap dequantization'},
+        {n:'29',t:'FP8 & FP4',u:'29_fp8_and_fp4',d:'E4M3/E5M2 recipes, NVFP4 vs MXFP4'},
+        {n:'30',t:'2-Bit and Below',u:'30_extreme_low_bit',d:'QuIP#, AQLM, BitNet b1.58 — and where quality collapses'},
+        {n:'31',t:'KV-Cache Quantization',u:'31_kv_cache_quantization',d:'KIVI, KVQuant, FP8 KV, PagedAttention interaction'},
+        {n:'32',t:'Fine-Tuning Quantized Models',u:'32_quantized_finetuning',d:'QLoRA, LoftQ, QA-LoRA and the merge-time trap'},
+        {n:'33',t:'MoE, SSMs & Multimodal',u:'33_moe_ssm_multimodal',d:'per-expert scales, router precision, Mamba'},
+        {n:'34',t:'Do LLM Methods Work on CNNs?',u:'34_cross_pollination',d:'what transfers, what doesn’t, and the recipe'},
+      ]},
+      {name:'Formats',chs:[
+        {n:'35',t:'GGUF I — Container & Blocks',u:'35_gguf_part1',d:'block-based layouts, Q4_0 … Q8_0 byte by byte'},
+        {n:'36',t:'GGUF II — K-Quants & I-Quants',u:'36_gguf_part2',d:'superblocks, IQ codebooks, imatrix, the selection table'},
+        {n:'37',t:'Every Other Format',u:'37_other_formats',d:'compressed-tensors, EXL2/3, ONNX, TFLite, MLX, CoreML'},
+      ]},
+      {name:'Frameworks & Kernels',chs:[
+        {n:'38',t:'PyTorch Quantization',u:'38_pytorch_quantization',d:'eager → FX → PT2E, observers, TorchAO'},
+        {n:'39',t:'Vendor & Edge Toolchains',u:'39_deployment_toolchains',d:'TensorRT, ORT, OpenVINO, QNN, Hailo, CoreML'},
+        {n:'40',t:'LLM Serving Stacks',u:'40_llm_serving_stacks',d:'vLLM, SGLang, TensorRT-LLM, llama.cpp — which format runs where'},
+        {n:'41',t:'How a Quantized Matmul Runs',u:'41_quantized_kernels',d:'dp4a, Marlin/Machete, dequant-fused GEMV'},
+      ]},
+      {name:'Practice',chs:[
+        {n:'42',t:'Hands-On: Quantizing a CNN',u:'42_handson_cnn_ptq',d:'calibrators from scratch, MobileNetV2 fails and recovers'},
+        {n:'43',t:'Hands-On: Export & Deploy',u:'43_handson_export_and_deploy',d:'PT2E → ONNX QDQ → ORT and TensorRT INT8'},
+        {n:'44',t:'Hands-On: QAT From Scratch',u:'44_handson_qat',d:'an STE function and LSQ quantizer by hand'},
+        {n:'45',t:'Hands-On: Quantizing an LLM',u:'45_handson_llm',d:'GPTQ, AWQ, SmoothQuant, FP8 served on vLLM'},
+        {n:'46',t:'Hands-On: GGUF End to End',u:'46_handson_gguf',d:'convert → imatrix → quantize → perplexity'},
+        {n:'47',t:'The Debugging Playbook',u:'47_debugging_playbook',d:'symptom → cause → diagnostic → fix'},
+        {n:'48',t:'Evaluating Honestly',u:'48_evaluating_quantized_models',d:'KL to the FP model, latency, energy, misleading comparisons'},
+        {n:'49',t:'The Decision Guide',u:'49_decision_guide',d:'flowcharts that end in a concrete recipe'},
+      ]},
+      {name:'Appendices',chs:[
+        {n:'A',t:'Glossary & Symbols',u:'appendix_a_glossary',d:'every term and symbol, one definition each'},
+        {n:'B',t:'Math Reference',u:'appendix_b_math',d:'MSE-optimal scale, KL objective, OBS update, STE bias'},
+        {n:'C',t:'Method Index',u:'appendix_c_method_index',d:'every method × year × bits × granularity × tooling'},
+        {n:'D',t:'Hardware Capability Matrix',u:'appendix_d_hardware_matrix',d:'accelerator × precisions × accumulator × toolchain'},
+        {n:'E',t:'Bibliography',u:'appendix_e_bibliography',d:'the reading list by theme'},
+      ]},
+    ]
+  },
+  {
+    id:'model-optimization', label:'Model Optimization', color:'salmon', status:'live', newUntil:'2027-01-01',
+    blurb:'Ninety-nine ways to make a network smaller, faster and cheaper — formats to silicon',
+    url:'https://divine-benevolence.github.io/model-optimization/',
+    base:'https://divine-benevolence.github.io/model-optimization/',
+    groups:[
+      {name:'Foundations',chs:[
+        {n:'01',t:'The Optimization Landscape',u:'01_landscape',d:'which of memory, latency, throughput or energy binds'},
+        {n:'02',t:'Number Formats',u:'02_number_formats',d:'FP32 to FP4, block floating point, OCP MX, NVFP4'},
+        {n:'03',t:'Quantization Fundamentals',u:'03_quantization_fundamentals',d:'the affine map, 6 dB per bit, granularity, integer GEMM'},
+        {n:'04',t:'Calibration & Range Estimation',u:'04_calibration',d:'observers, percentile, KL, MSE search, ACIQ'},
+        {n:'05',t:'Arbitrary Bit-Width Quantization',u:'05_arbitrary_bitwidth',d:'3/5/6-bit packing, ExMy, bit-serial, Matryoshka'},
+      ]},
+      {name:'Post-Training Quantization',chs:[
+        {n:'06',t:'Classic PTQ',u:'06_classic_ptq',d:'equalize, correct, round — CLE, AdaRound, BRECQ'},
+        {n:'07',t:'LLM Weight-Only PTQ',u:'07_llm_weight_only',d:'GPTQ implemented, AWQ, QuIP#, QTIP, GGUF, EXL3'},
+        {n:'08',t:'Outliers, Rotations & W4A4',u:'08_outliers_and_w4a4',d:'SmoothQuant, SpinQuant, QuaRot, NVFP4 on Blackwell'},
+        {n:'09',t:'Mixed Precision & Sensitivity',u:'09_mixed_precision',d:'HAWQ, HAQ, bits as a knapsack'},
+      ]},
+      {name:'Training-Aware Compression',chs:[
+        {n:'10',t:'Quantization-Aware Training',u:'10_qat',d:'STE, LSQ, PACT, ParetoQ, BitNet b1.58'},
+        {n:'11',t:'Knowledge Distillation & QAD',u:'11_distillation',d:'logit and feature KD, on-policy distillation, QAD'},
+        {n:'12',t:'LoRA, QLoRA & Variants',u:'12_lora_peft',d:'NF4 bases, DoRA, LoftQ, merging without breaking'},
+      ]},
+      {name:'Sparsity & Pruning',chs:[
+        {n:'13',t:'Sparsity Patterns',u:'13_sparsity',d:'2:4 sparse tensor cores, activation and contextual sparsity'},
+        {n:'14',t:'Pruning',u:'14_pruning',d:'SparseGPT implemented, Wanda, Minitron, MoE expert pruning'},
+      ]},
+      {name:'Architecture',chs:[
+        {n:'15',t:'Low-Rank, Clustering & Palettization',u:'15_low_rank_and_sharing',d:'SVD-LLM, SVDQuant, Deep Compression'},
+        {n:'16',t:'Reparameterization, Compact Blocks & NAS',u:'16_compact_architectures',d:'RepVGG, MobileOne, Once-for-All'},
+        {n:'17',t:'Dynamic Inference',u:'17_dynamic_inference',d:'early exit, token merging, EAGLE-3, KV eviction'},
+      ]},
+      {name:'Compilers & Hardware',chs:[
+        {n:'18',t:'Graph Optimization & Compilers',u:'18_graph_optimization',d:'fusion, layout, memory planning, a toy compiler'},
+        {n:'19',t:'Dataflow vs NPU Processing',u:'19_dataflow_vs_npu',d:'systolic overlays vs spatial dataflow, FPGAs, wafer-scale'},
+      ]},
+      {name:'Practice',chs:[
+        {n:'20',t:'Stacking Techniques',u:'20_stacking',d:'ordering rules, compatibility matrix, 14 recipes'},
+        {n:'21',t:'Toolkits & Workflows',u:'21_toolkits',d:'ModelOpt, llm-compressor, torchao, NNCF, AIMET'},
+        {n:'22',t:'Evaluating & Debugging',u:'22_evaluation_debugging',d:'KL and flip rates, honest comparisons, SQNR sweeps'},
+      ]},
+      {name:'Instruments',chs:[
+        {n:'T',t:'The Table of 99 Techniques',u:'atlas',d:'filter every technique by data, model, hardware, risk'},
+        {n:'F',t:'Technique Finder',u:'finder',d:'five questions in, an ordered recipe out'},
+        {n:'L',t:'The Bench',u:'labs',d:'all eleven interactive labs'},
+        {n:'G',t:'Glossary',u:'glossary',d:'every term, linked to the chapter that develops it'},
+      ]},
+    ]
+  },
+  {
+    id:'hardware', label:'Hardware Engineering', color:'sky', status:'live', newUntil:'2027-01-01',
+    blurb:'Chip design for ML engineers — RTL, gate count, SRAM, bit-exactness, CoWoS and dataflow, decoded',
+    url:'https://divine-benevolence.github.io/hardware/',
+    base:'https://divine-benevolence.github.io/hardware/',
+    groups:[
+      {name:'Orientation',chs:[
+        {n:'01',t:'The Room: Who Builds a Chip',u:'01_the_room',d:'who owns what in an ML-ASIC review, the milestones, a map of the jargon'},
+        {n:'02',t:'The Abstraction Ladder',u:'02_abstraction_ladder',d:'PyTorch to polygons in seven rungs, from FP32 to GDSII'},
+      ]},
+      {name:'Describing Hardware',chs:[
+        {n:'03',t:'Verilog & RTL for ML Engineers',u:'03_verilog_and_rtl',d:'registers plus logic, a MAC simulated cycle by cycle'},
+        {n:'04',t:'Clocks, Registers & Pipelines',u:'04_clocks_registers_pipelines',d:'the critical path, setup and hold, pipelining, clock domains'},
+        {n:'05',t:'Three Ways to Write RTL',u:'05_hand_hls_generators',d:'manual design, C-to-RTL HLS, generators and compiler-generated RTL'},
+        {n:'06',t:'FPGAs: Hardware You Can Rewire',u:'06_fpgas',d:'LUTs, DSP slices, one MAC mapped two ways, the FPGA–ASIC gap'},
+      ]},
+      {name:'The Physical Budget',chs:[
+        {n:'07',t:'Gate Count & Area',u:'07_gate_count_and_area',d:'gate equivalents measured with Yosys, multipliers grow with bits²'},
+        {n:'08',t:'Memory on the Die',u:'08_memory_on_the_die',d:'flip-flops vs SRAM, register files, ROM, OTP, eFuse, mm² per MiB'},
+        {n:'09',t:'Anatomy of an ML Accelerator',u:'09_accelerator_anatomy',d:'MAC arrays, dataflows, line buffers, post-processing'},
+        {n:'10',t:'PPA & Die Economics',u:'10_ppa_and_die_economics',d:'power, performance, area — and why 2× the die costs more than 2×'},
+      ]},
+      {name:'Bit-Exactness',chs:[
+        {n:'11',t:'Fixed-Point the Way Silicon Does It',u:'11_fixed_point',d:'Q formats, rounding modes, saturation, gemmlowp requantization'},
+        {n:'12',t:'The Four Models',u:'12_the_four_models',d:'reference, QM, fixed-point kernel, RTL — compared bit for bit'},
+        {n:'13',t:'Comparing Models & Random Tensors',u:'13_comparing_models',d:'layer vs model level, RRMSE, uniform in, Gaussian out'},
+      ]},
+      {name:'Proving It Works',chs:[
+        {n:'14',t:'Simulators, Emulators & Prototypes',u:'14_simulators_and_emulators',d:'event-driven, Verilator, SystemC, Palladium, HAPS'},
+        {n:'15',t:'Verification for ML Accelerators',u:'15_verification',d:'self-checking testbenches, cocotb, coverage, formal'},
+      ]},
+      {name:'From Die to System',chs:[
+        {n:'16',t:'SoC, SiP, Chiplets & CoWoS',u:'16_soc_sip_cowos',d:'the AP, interposers, HBM4, UCIe, chiplet economics'},
+        {n:'17',t:'Compiler Mode vs Non-Compiler Mode',u:'17_compiler_modes',d:'tiling, command streams, register tables — who writes them'},
+      ]},
+      {name:'Architecture & Co-design',chs:[
+        {n:'18',t:'Beyond von Neumann: The Zoo',u:'18_architecture_zoo',d:'systolic, spatial dataflow, CGRA, PIM, analog CIM, wafer-scale'},
+        {n:'19',t:'Co-Design: Your Quantizer Is a Hardware Spec',u:'19_codesign',d:'pricing every quantizer knob in gates, SRAM and cycles'},
+      ]},
+      {name:'Instruments',chs:[
+        {n:'P',t:'The Phrasebook',u:'phrasebook',d:'129 meeting terms, each with its nearest ML-world idea'},
+        {n:'L',t:'The Bench',u:'labs',d:'all sixteen interactive labs'},
+        {n:'R',t:'Sources & Further Reading',u:'sources',d:'every repository, book, paper and standard behind the guide'},
+      ]},
+    ]
+  },
   {
     id:'lm', label:'Language Modelling', color:'mint', status:'live',
     blurb:'Transformers end to end — attention, training, quantization, serving',
@@ -2216,183 +2393,6 @@ const repos = [
     ]
   },
 
-  {
-    id:'quantization', label:'Quantization', color:'mint', status:'live', newUntil:'2027-01-01',
-    blurb:'The affine map to the accelerator — PTQ, QAT, GPTQ, AWQ, FP4, GGUF and kernels',
-    url:'https://divine-benevolence.github.io/quantization/',
-    base:'https://divine-benevolence.github.io/quantization/',
-    groups:[
-      {name:'Orientation',chs:[
-        {n:'00',t:'The Whole Field on One Page',u:'00_grand_overview',d:'the six independent axes of every quantization decision'},
-      ]},
-      {name:'Foundations',chs:[
-        {n:'01',t:'Hardware & the Q/DQ Contract',u:'01_hardware_and_the_qdq_contract',d:'what accelerators execute, when Q/DQ nodes are free, requantization'},
-        {n:'02',t:'Number Formats & Bit Layouts',u:'02_number_formats',d:'FP32 → FP4, INT8 → ternary, NF4, MXFP4, NVFP4'},
-        {n:'03',t:'The Quantization Formula, Derived',u:'03_the_quantization_formula',d:'affine vs symmetric, rounding vs clipping, SQNR, integer-only inference'},
-        {n:'04',t:'Granularity',u:'04_granularity',d:'per-tensor → channel → group → block → token, and what each costs'},
-        {n:'05',t:'Q/DQ in the Graph',u:'05_graph_representation',d:'fake vs real quant, ONNX QDQ, BN folding, residual scale sharing'},
-        {n:'06',t:'Calibration',u:'06_calibration',d:'min-max, percentile, KL, MSE, Hessian-weighted — and when each fails'},
-        {n:'07',t:'Choosing the Targets',u:'07_what_to_quantize',d:'weights, activations, KV cache, gradients — what each buys you'},
-      ]},
-      {name:'Methods & Regimes',chs:[
-        {n:'08',t:'Beyond PTQ vs QAT',u:'08_method_taxonomy',d:'the six axes people miss'},
-        {n:'09',t:'Dynamic vs Static',u:'09_dynamic_vs_static',d:'runtime ranges: cheap for LLM decode, costly for CNN latency'},
-        {n:'10',t:'Data-Free & Zero-Shot',u:'10_data_free_quantization',d:'cross-layer equalization, bias correction, ZeroQ, HQQ'},
-        {n:'11',t:'Layer-wise Reconstruction PTQ',u:'11_reconstruction_ptq',d:'AdaRound, BRECQ, QDrop, OBQ — learned rounding'},
-        {n:'12',t:'QAT Foundations',u:'12_qat_foundations',d:'STE and its bias, LSQ, PACT, BN handling, recipes that converge'},
-        {n:'13',t:'Quantization-Aware Distillation',u:'13_quantization_aware_distillation',d:'quantized student, full-precision teacher'},
-        {n:'14',t:'Mixed Precision & Bit Allocation',u:'14_mixed_precision_search',d:'sensitivity, HAWQ, HAQ, Pareto frontiers'},
-        {n:'15',t:'The Outlier Problem',u:'15_outliers',d:'why outliers exist and the four fixes: clip, isolate, equalize, rotate'},
-        {n:'16',t:'Non-Uniform & Codebook',u:'16_nonuniform_and_codebook',d:'k-means, VQ/PQ, AQLM, QuIP# lattices, NF4'},
-      ]},
-      {name:'CNNs & Vision',chs:[
-        {n:'17',t:'What Breaks in a ConvNet',u:'17_cnn_quantization_anatomy',d:'depthwise convs, SE blocks, residual requant, first/last layers'},
-        {n:'18',t:'CNN PTQ Recipes',u:'18_cnn_ptq_practice',d:'the canonical config and the escalation ladder'},
-        {n:'19',t:'CNN QAT Recipes',u:'19_cnn_qat_practice',d:'epoch budgets, observer/BN freezing, recovering MobileNetV3'},
-        {n:'20',t:'Detection & Dense Prediction',u:'20_detection_and_dense_prediction',d:'why detectors quantize worse than classifiers'},
-        {n:'21',t:'Quantizing Vision Transformers',u:'21_vision_transformers',d:'post-LayerNorm and post-Softmax distributions'},
-      ]},
-      {name:'LLM Quantization',chs:[
-        {n:'22',t:'Why LLMs Are Different',u:'22_why_llms_differ',d:'memory-bound decode and the roofline argument'},
-        {n:'23',t:'Weight-Only Baselines',u:'23_weight_only_baselines',d:'LLM.int8(), NF4, HQQ, Quanto, TorchAO'},
-        {n:'24',t:'GPTQ',u:'24_gptq',d:'OBS → OBC → GPTQ derived, act-order, group size, damping'},
-        {n:'25',t:'AWQ',u:'25_awq',d:'activation-aware salience and the scale search'},
-        {n:'26',t:'SmoothQuant',u:'26_smoothquant',d:'the α migration rule, folding into LayerNorm'},
-        {n:'27',t:'Rotation & Incoherence',u:'27_rotation_methods',d:'QuaRot, SpinQuant, FlatQuant, DuQuant'},
-        {n:'28',t:'W4A8 & Full-Stack Schemes',u:'28_w4a8_and_fullstack',d:'QServe, Atom, OmniQuant — cheap dequantization'},
-        {n:'29',t:'FP8 & FP4',u:'29_fp8_and_fp4',d:'E4M3/E5M2 recipes, NVFP4 vs MXFP4'},
-        {n:'30',t:'2-Bit and Below',u:'30_extreme_low_bit',d:'QuIP#, AQLM, BitNet b1.58 — and where quality collapses'},
-        {n:'31',t:'KV-Cache Quantization',u:'31_kv_cache_quantization',d:'KIVI, KVQuant, FP8 KV, PagedAttention interaction'},
-        {n:'32',t:'Fine-Tuning Quantized Models',u:'32_quantized_finetuning',d:'QLoRA, LoftQ, QA-LoRA and the merge-time trap'},
-        {n:'33',t:'MoE, SSMs & Multimodal',u:'33_moe_ssm_multimodal',d:'per-expert scales, router precision, Mamba'},
-        {n:'34',t:'Do LLM Methods Work on CNNs?',u:'34_cross_pollination',d:'what transfers, what doesn’t, and the recipe'},
-      ]},
-      {name:'Formats',chs:[
-        {n:'35',t:'GGUF I — Container & Blocks',u:'35_gguf_part1',d:'block-based layouts, Q4_0 … Q8_0 byte by byte'},
-        {n:'36',t:'GGUF II — K-Quants & I-Quants',u:'36_gguf_part2',d:'superblocks, IQ codebooks, imatrix, the selection table'},
-        {n:'37',t:'Every Other Format',u:'37_other_formats',d:'compressed-tensors, EXL2/3, ONNX, TFLite, MLX, CoreML'},
-      ]},
-      {name:'Frameworks & Kernels',chs:[
-        {n:'38',t:'PyTorch Quantization',u:'38_pytorch_quantization',d:'eager → FX → PT2E, observers, TorchAO'},
-        {n:'39',t:'Vendor & Edge Toolchains',u:'39_deployment_toolchains',d:'TensorRT, ORT, OpenVINO, QNN, Hailo, CoreML'},
-        {n:'40',t:'LLM Serving Stacks',u:'40_llm_serving_stacks',d:'vLLM, SGLang, TensorRT-LLM, llama.cpp — which format runs where'},
-        {n:'41',t:'How a Quantized Matmul Runs',u:'41_quantized_kernels',d:'dp4a, Marlin/Machete, dequant-fused GEMV'},
-      ]},
-      {name:'Practice',chs:[
-        {n:'42',t:'Hands-On: Quantizing a CNN',u:'42_handson_cnn_ptq',d:'calibrators from scratch, MobileNetV2 fails and recovers'},
-        {n:'43',t:'Hands-On: Export & Deploy',u:'43_handson_export_and_deploy',d:'PT2E → ONNX QDQ → ORT and TensorRT INT8'},
-        {n:'44',t:'Hands-On: QAT From Scratch',u:'44_handson_qat',d:'an STE function and LSQ quantizer by hand'},
-        {n:'45',t:'Hands-On: Quantizing an LLM',u:'45_handson_llm',d:'GPTQ, AWQ, SmoothQuant, FP8 served on vLLM'},
-        {n:'46',t:'Hands-On: GGUF End to End',u:'46_handson_gguf',d:'convert → imatrix → quantize → perplexity'},
-        {n:'47',t:'The Debugging Playbook',u:'47_debugging_playbook',d:'symptom → cause → diagnostic → fix'},
-        {n:'48',t:'Evaluating Honestly',u:'48_evaluating_quantized_models',d:'KL to the FP model, latency, energy, misleading comparisons'},
-        {n:'49',t:'The Decision Guide',u:'49_decision_guide',d:'flowcharts that end in a concrete recipe'},
-      ]},
-      {name:'Appendices',chs:[
-        {n:'A',t:'Glossary & Symbols',u:'appendix_a_glossary',d:'every term and symbol, one definition each'},
-        {n:'B',t:'Math Reference',u:'appendix_b_math',d:'MSE-optimal scale, KL objective, OBS update, STE bias'},
-        {n:'C',t:'Method Index',u:'appendix_c_method_index',d:'every method × year × bits × granularity × tooling'},
-        {n:'D',t:'Hardware Capability Matrix',u:'appendix_d_hardware_matrix',d:'accelerator × precisions × accumulator × toolchain'},
-        {n:'E',t:'Bibliography',u:'appendix_e_bibliography',d:'the reading list by theme'},
-      ]},
-    ]
-  },
-  {
-    id:'model-optimization', label:'Model Optimization', color:'salmon', status:'live', newUntil:'2027-01-01',
-    blurb:'Ninety-nine ways to make a network smaller, faster and cheaper — formats to silicon',
-    url:'https://divine-benevolence.github.io/model-optimization/',
-    base:'https://divine-benevolence.github.io/model-optimization/',
-    groups:[
-      {name:'Foundations',chs:[
-        {n:'01',t:'The Optimization Landscape',u:'01_landscape',d:'which of memory, latency, throughput or energy binds'},
-        {n:'02',t:'Number Formats',u:'02_number_formats',d:'FP32 to FP4, block floating point, OCP MX, NVFP4'},
-        {n:'03',t:'Quantization Fundamentals',u:'03_quantization_fundamentals',d:'the affine map, 6 dB per bit, granularity, integer GEMM'},
-        {n:'04',t:'Calibration & Range Estimation',u:'04_calibration',d:'observers, percentile, KL, MSE search, ACIQ'},
-        {n:'05',t:'Arbitrary Bit-Width Quantization',u:'05_arbitrary_bitwidth',d:'3/5/6-bit packing, ExMy, bit-serial, Matryoshka'},
-      ]},
-      {name:'Post-Training Quantization',chs:[
-        {n:'06',t:'Classic PTQ',u:'06_classic_ptq',d:'equalize, correct, round — CLE, AdaRound, BRECQ'},
-        {n:'07',t:'LLM Weight-Only PTQ',u:'07_llm_weight_only',d:'GPTQ implemented, AWQ, QuIP#, QTIP, GGUF, EXL3'},
-        {n:'08',t:'Outliers, Rotations & W4A4',u:'08_outliers_and_w4a4',d:'SmoothQuant, SpinQuant, QuaRot, NVFP4 on Blackwell'},
-        {n:'09',t:'Mixed Precision & Sensitivity',u:'09_mixed_precision',d:'HAWQ, HAQ, bits as a knapsack'},
-      ]},
-      {name:'Training-Aware Compression',chs:[
-        {n:'10',t:'Quantization-Aware Training',u:'10_qat',d:'STE, LSQ, PACT, ParetoQ, BitNet b1.58'},
-        {n:'11',t:'Knowledge Distillation & QAD',u:'11_distillation',d:'logit and feature KD, on-policy distillation, QAD'},
-        {n:'12',t:'LoRA, QLoRA & Variants',u:'12_lora_peft',d:'NF4 bases, DoRA, LoftQ, merging without breaking'},
-      ]},
-      {name:'Sparsity & Pruning',chs:[
-        {n:'13',t:'Sparsity Patterns',u:'13_sparsity',d:'2:4 sparse tensor cores, activation and contextual sparsity'},
-        {n:'14',t:'Pruning',u:'14_pruning',d:'SparseGPT implemented, Wanda, Minitron, MoE expert pruning'},
-      ]},
-      {name:'Architecture',chs:[
-        {n:'15',t:'Low-Rank, Clustering & Palettization',u:'15_low_rank_and_sharing',d:'SVD-LLM, SVDQuant, Deep Compression'},
-        {n:'16',t:'Reparameterization, Compact Blocks & NAS',u:'16_compact_architectures',d:'RepVGG, MobileOne, Once-for-All'},
-        {n:'17',t:'Dynamic Inference',u:'17_dynamic_inference',d:'early exit, token merging, EAGLE-3, KV eviction'},
-      ]},
-      {name:'Compilers & Hardware',chs:[
-        {n:'18',t:'Graph Optimization & Compilers',u:'18_graph_optimization',d:'fusion, layout, memory planning, a toy compiler'},
-        {n:'19',t:'Dataflow vs NPU Processing',u:'19_dataflow_vs_npu',d:'systolic overlays vs spatial dataflow, FPGAs, wafer-scale'},
-      ]},
-      {name:'Practice',chs:[
-        {n:'20',t:'Stacking Techniques',u:'20_stacking',d:'ordering rules, compatibility matrix, 14 recipes'},
-        {n:'21',t:'Toolkits & Workflows',u:'21_toolkits',d:'ModelOpt, llm-compressor, torchao, NNCF, AIMET'},
-        {n:'22',t:'Evaluating & Debugging',u:'22_evaluation_debugging',d:'KL and flip rates, honest comparisons, SQNR sweeps'},
-      ]},
-      {name:'Instruments',chs:[
-        {n:'T',t:'The Table of 99 Techniques',u:'atlas',d:'filter every technique by data, model, hardware, risk'},
-        {n:'F',t:'Technique Finder',u:'finder',d:'five questions in, an ordered recipe out'},
-        {n:'L',t:'The Bench',u:'labs',d:'all eleven interactive labs'},
-        {n:'G',t:'Glossary',u:'glossary',d:'every term, linked to the chapter that develops it'},
-      ]},
-    ]
-  },
-  {
-    id:'hardware', label:'Hardware Engineering', color:'sky', status:'live', newUntil:'2027-01-01',
-    blurb:'Chip design for ML engineers — RTL, gate count, SRAM, bit-exactness, CoWoS and dataflow, decoded',
-    url:'https://divine-benevolence.github.io/hardware/',
-    base:'https://divine-benevolence.github.io/hardware/',
-    groups:[
-      {name:'Orientation',chs:[
-        {n:'01',t:'The Room: Who Builds a Chip',u:'01_the_room',d:'who owns what in an ML-ASIC review, the milestones, a map of the jargon'},
-        {n:'02',t:'The Abstraction Ladder',u:'02_abstraction_ladder',d:'PyTorch to polygons in seven rungs, from FP32 to GDSII'},
-      ]},
-      {name:'Describing Hardware',chs:[
-        {n:'03',t:'Verilog & RTL for ML Engineers',u:'03_verilog_and_rtl',d:'registers plus logic, a MAC simulated cycle by cycle'},
-        {n:'04',t:'Clocks, Registers & Pipelines',u:'04_clocks_registers_pipelines',d:'the critical path, setup and hold, pipelining, clock domains'},
-        {n:'05',t:'Three Ways to Write RTL',u:'05_hand_hls_generators',d:'manual design, C-to-RTL HLS, generators and compiler-generated RTL'},
-        {n:'06',t:'FPGAs: Hardware You Can Rewire',u:'06_fpgas',d:'LUTs, DSP slices, one MAC mapped two ways, the FPGA–ASIC gap'},
-      ]},
-      {name:'The Physical Budget',chs:[
-        {n:'07',t:'Gate Count & Area',u:'07_gate_count_and_area',d:'gate equivalents measured with Yosys, multipliers grow with bits²'},
-        {n:'08',t:'Memory on the Die',u:'08_memory_on_the_die',d:'flip-flops vs SRAM, register files, ROM, OTP, eFuse, mm² per MiB'},
-        {n:'09',t:'Anatomy of an ML Accelerator',u:'09_accelerator_anatomy',d:'MAC arrays, dataflows, line buffers, post-processing'},
-        {n:'10',t:'PPA & Die Economics',u:'10_ppa_and_die_economics',d:'power, performance, area — and why 2× the die costs more than 2×'},
-      ]},
-      {name:'Bit-Exactness',chs:[
-        {n:'11',t:'Fixed-Point the Way Silicon Does It',u:'11_fixed_point',d:'Q formats, rounding modes, saturation, gemmlowp requantization'},
-        {n:'12',t:'The Four Models',u:'12_the_four_models',d:'reference, QM, fixed-point kernel, RTL — compared bit for bit'},
-        {n:'13',t:'Comparing Models & Random Tensors',u:'13_comparing_models',d:'layer vs model level, RRMSE, uniform in, Gaussian out'},
-      ]},
-      {name:'Proving It Works',chs:[
-        {n:'14',t:'Simulators, Emulators & Prototypes',u:'14_simulators_and_emulators',d:'event-driven, Verilator, SystemC, Palladium, HAPS'},
-        {n:'15',t:'Verification for ML Accelerators',u:'15_verification',d:'self-checking testbenches, cocotb, coverage, formal'},
-      ]},
-      {name:'From Die to System',chs:[
-        {n:'16',t:'SoC, SiP, Chiplets & CoWoS',u:'16_soc_sip_cowos',d:'the AP, interposers, HBM4, UCIe, chiplet economics'},
-        {n:'17',t:'Compiler Mode vs Non-Compiler Mode',u:'17_compiler_modes',d:'tiling, command streams, register tables — who writes them'},
-      ]},
-      {name:'Architecture & Co-design',chs:[
-        {n:'18',t:'Beyond von Neumann: The Zoo',u:'18_architecture_zoo',d:'systolic, spatial dataflow, CGRA, PIM, analog CIM, wafer-scale'},
-        {n:'19',t:'Co-Design: Your Quantizer Is a Hardware Spec',u:'19_codesign',d:'pricing every quantizer knob in gates, SRAM and cycles'},
-      ]},
-      {name:'Instruments',chs:[
-        {n:'P',t:'The Phrasebook',u:'phrasebook',d:'129 meeting terms, each with its nearest ML-world idea'},
-        {n:'L',t:'The Bench',u:'labs',d:'all sixteen interactive labs'},
-        {n:'R',t:'Sources & Further Reading',u:'sources',d:'every repository, book, paper and standard behind the guide'},
-      ]},
-    ]
-  },
   {
     id:'machine-learning', label:'Machine Learning', color:'butter', status:'live', newUntil:'2027-01-01',
     blurb:'Statistical learning, ISLP-style — regression and resampling to trees, SVMs and deep nets',
@@ -3248,7 +3248,7 @@ requestAnimationFrame(() => {
 }());
 
 /* ═══════════════════════════════════════════════════════════════════════
-   APPEARANCE — the sun button's panel.
+   APPEARANCE — the palette button's panel.
      theme   light | sepia | dark   (key 'theme', shared with evolution.html)
      accent  ink | terracotta | indigo | teal | moss | plum | ochre | rose
              the hero line and section headings (shared with evolution.html)
